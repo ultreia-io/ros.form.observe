@@ -1,6 +1,6 @@
 # ros.form.observe
 
-The draft source loader reads model-selected SQL files through a database connection or the ObServe public SQL API.
+Trip extraction saves one CSV per source table through a database connection or the ObServe public API.
 
 See `vignettes/source-loading.Rmd` for YAML configuration, session credentials and one-trip examples.
 
@@ -65,7 +65,9 @@ to understand the export scope and the role of the related packages.
 
 ## Load source data
 
-Use `read_observe_trip_tables()` with the SQL or API loader to select the packaged LL or PS model and queries.
+Use `observe_sql_extract_trip_csv()` with a DBI connection.
+
+Use `observe_public_api_extract_trip_csv()` with an ObServe public API session.
 
 The [trip-loading guide][source-loading] covers PostgreSQL and the public API.
 
