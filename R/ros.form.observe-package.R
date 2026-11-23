@@ -2,5 +2,7 @@
 #'
 #' Package structure for using ObServe data to populate longline and purse-seine
 #' Regional Observer Scheme forms.
+#' Extract one CSV per source table through a database connection
+#' or the ObServe public SQL service.
 #' @keywords internal
 "_PACKAGE"
