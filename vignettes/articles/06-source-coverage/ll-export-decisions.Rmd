@@ -12,7 +12,7 @@ vignette: >
 This document records decisions for the ObServe 10.0 longline export to ROS LL 4.2.0.
 
 Each sheet has its own numbered notes. A `note` value in `export.yaml` uses the sheet name and note number, for example `O-INFO.1`.
-Notes follow the order of fields in the form.
+Sheet-level notes come first, followed by field notes in form order. A note on a pending rule records what still needs agreement.
 
 ## META
 
@@ -175,28 +175,341 @@ belongs to the ROS database consolidation.
 
 ## G-GENERAL
 
+The trip ID comes from O-INFO. All three equipment responses are mandatory. ROS uses `NAV` for
+information that was never collected and `UNK` when information could not be determined during
+collection. The appropriate response for each source case remains open.
+
+### G-GENERAL.1 — Line setter or shooter
+
+Philippe exports `FALSE` for every trip. ObServe records `ll_observation.fishingSet.shooterUsed` at
+set level. The 2025 review found 21 positive flags, including one observer-monitored set. All 86
+flags in the nine saved trips are false. The ObServe field defaults to `FALSE`.
+
+Report `TRUE` when a positive set record confirms use of the ROS equipment. A
+trip-level `FALSE` requires a confirmed absence. Agree how to report cases where availability was
+not collected.
+
+### G-GENERAL.2 — Line hauler
+
+Philippe exports `TRUE` for every trip. ObServe trip gear records are a candidate source once we can
+identify a line hauler reliably. The nine saved trips have no `gearUseFeatures` rows. Agree a source
+or a missing-data response before filling this field.
+
+### G-GENERAL.3 — Bait-casting machine
+
+Philippe exports `FALSE` for every trip. The ObServe mitigation catalogue includes a bait-casting
+machine category (code `14`). A selected category could confirm use once we agree the
+correspondence. The nine saved trips have no selected mitigation entries. Agree how to report
+unrecorded equipment availability.
+
 ## G-CONFIG-BRANCHLINES
+
+### G-CONFIG-BRANCHLINES.1 — Identifiers and omitted details
+
+Fill only the trip and configuration identifiers. Section and storage meanings remain unresolved.
 
 ## G-CONFIG-MITIGATION-DEVICES
 
+### G-CONFIG-MITIGATION-DEVICES.1 — Row presence
+
+Leave the sheet empty until there is enough information for a complete tori-line row.
+
+### G-CONFIG-MITIGATION-DEVICES.2 — Configuration details
+
+Sheet has no data rows in the agreed scope. Configuration measurements are unsupported.
+
 ## E-SET
+
+### E-SET.1 — Setting timestamps
+
+Confirm the stored timezone and serialization convention.
+
+### E-SET.2 — Line-setter speed
+
+Confirm stored knots and reporting when the shooter is unused. No artificial zero.
+
+### E-SET.3 — Mainline material
+
+Review the initial material correspondences and agree how to handle Polyvinyl.
+
+### E-SET.4 — Branchline clip-on time
+
+Source is labelled seconds. Confirm equivalence to branchline clip-on time.
+
+### E-SET.5 — Total floats
+
+No agreed line-layout rule. Do not automatically subtract one from baskets.
+
+### E-SET.6 — Floatline lengths
+
+Highest-proportion selection needs CTOI approval. Define duplicate-length aggregation, ties and
+excess-value diagnostics.
+
+### E-SET.7 — Hooks between floats
+
+Confirm basket/float and hook/branchline equivalence.
+
+### E-SET.8 — Leader material and proportion
+
+Keep one set row. Distinct materials are ambiguous, equal materials need an agreed proportion
+aggregation.
+
+### E-SET.9 — Branchline length range
+
+Confirm source lengths describe complete branchlines in metres. Empty or missing lengths do not
+create extrema.
+
+### E-SET.10 — Target species
+
+IRD must confirm trip targets apply to every set. Ordering and more than four species remain open.
 
 ## E-SET-LIGHTS
 
+### E-SET-LIGHTS.1 — Row presence
+
+Decide row presence for recorded zero, missing categories and mixtures. Never default a missing
+count to zero.
+
+### E-SET-LIGHTS.2 — Light type
+
+Review the initial type correspondences. Mixed categories do not supply counts for each component.
+
+### E-SET-LIGHTS.3 — Light colour
+
+Review the initial colour correspondences. Mixed categories do not supply counts for each component.
+
+### E-SET-LIGHTS.4 — Light count
+
+Confirm the count applies to every basket. Retain missing inputs.
+
 ## E-SET-MITIGATION-MEASURES
+
+### E-SET-MITIGATION-MEASURES.1 — Row presence
+
+Required observations and row presence are unresolved.
+
+### E-SET-MITIGATION-MEASURES.2 — Tori-line count
+
+Tori-line membership indicates a category, not the deployed count.
+
+### E-SET-MITIGATION-MEASURES.3 — Branchline weighting
+
+Define actual branchline weighting. Default-false component flags do not establish absence.
+
+### E-SET-MITIGATION-MEASURES.4 — Average sinker weight
+
+Component weights are kg, but their sum is not an established average sinker weight.
+
+### E-SET-MITIGATION-MEASURES.5 — Weighted branchline proportion
+
+No measured weighting proportion. Equipment presence must not become 100 percent.
+
+### E-SET-MITIGATION-MEASURES.6 — Hook pods
+
+Underwater-setting equipment does not establish hook-pod use. No FALSE default.
+
+### E-SET-MITIGATION-MEASURES.7 — Branchline configuration
+
+Confirm the configuration association. Never take the first of several compositions.
+
+### E-SET-MITIGATION-MEASURES.8 — Branchline count
+
+Confirm hooks/branchlines equivalence and allocation across configurations.
+
+### E-SET-MITIGATION-MEASURES.9 — Other mitigation measures
+
+Correspondence, order, overflow and fewer than four measures need a rule. No NO default.
 
 ## E-SET-HOOKS
 
+### E-SET-HOOKS.1 — Hook grouping
+
+Agree grouping by the resolved hook code and aggregation of proportions.
+
+### E-SET-HOOKS.2 — Hook type
+
+Use actual sizes. No fixed or invented replacement for Unknown.
+
+### E-SET-HOOKS.3 — Hook proportion
+
+Copy only for one source composition. Aggregation is needed if target codes collapse source
+categories.
+
+### E-SET-HOOKS.4 — Hook variations
+
+Confirm offset meaning and the ROS variation representation.
+
 ## E-SET-BAITS
+
+### E-SET-BAITS.1 — Bait grouping
+
+Agree grouping by resolved species/condition and handling artificial bait.
+
+### E-SET-BAITS.2 — Bait condition
+
+Defrosted does not establish whole/chopped. Fresh does not establish dead.
+
+### E-SET-BAITS.3 — Bait species
+
+Explicit bait correspondence is still required. Artificial bait cannot populate a species code.
+
+### E-SET-BAITS.4 — Bait proportion
+
+Confirm target-key grouping and proportion aggregation.
 
 ## E-SET-HAULING
 
+### E-SET-HAULING.1 — Hauling timestamps
+
+Confirm the stored timezone and serialization convention.
+
+### E-SET-HAULING.2 — Bird-scaring equipment
+
+Recorded mitigation membership does not establish a bird-scaring device used at the hauler.
+
+### E-SET-HAULING.3 — Observed branchlines and hooks
+
+Neither deployed hooks nor enumerated branchlines prove observation coverage or retrieved counts.
+
 ## E-SET-HAULING-BITEOFFS
+
+### E-SET-HAULING-BITEOFFS.1 — Observed bite-off events
+
+Need bite-off event semantics, observed coverage and configuration assignment.
+
+### E-SET-HAULING-BITEOFFS.2 — Branchline configuration
+
+No accepted individual-to-configuration association. Keep the shared configuration identity.
+
+### E-SET-HAULING-BITEOFFS.3 — Bite-off count
+
+Confirm event semantics and actual observation. False defaults do not establish a zero count.
 
 ## E-SET-CATCHES
 
+### E-SET-CATCHES.1 — Fate type
+
+Review retained/discarded correspondences. Escaped catches remain unresolved.
+
+### E-SET-CATCHES.2 — Fate code
+
+Broad fate does not establish a discard reason or sale. Detailed reason source is unresolved.
+
+### E-SET-CATCHES.3 — Sampling method
+
+Acquisition mode and observation programme do not establish exhaustive or sampled catch estimation.
+
+### E-SET-CATCHES.4 — Weight processing
+
+Use the E-SET-CATCHES target binding. Review the initial whole/gutted/headed-and-gutted
+correspondences.
+
+### E-SET-CATCHES.5 — Grouped catch weight
+
+This is the grouped catch total. Do not distribute it into specimen weights.
+
+### E-SET-CATCHES.6 — Weight estimation method
+
+Review the recorded Unknown method correspondence. Never use it for missing input.
+
 ## E-SET-CATCH-SPECIMENS
+
+### E-SET-CATCH-SPECIMENS.1 — Specimen identity
+
+One row per actual animal, not per measurement. Count expansion is forbidden.
+
+### E-SET-CATCH-SPECIMENS.2 — Sampling period
+
+Recording a measurement does not establish line-hauling observation. No LH default.
+
+### E-SET-CATCH-SPECIMENS.3 — Sampling method
+
+No established sampling design. No RM default.
+
+### E-SET-CATCH-SPECIMENS.4 — Length measurement slots
+
+Share slot ordering across type/value/tool. Agree type correspondence and units. More than two
+lengths needs a diagnostic and selection policy.
+
+### E-SET-CATCH-SPECIMENS.5 — Specimen weight
+
+Agree individual identity and multiple-weight selection. Keep processing, value and method from the
+same measurement.
+
+### E-SET-CATCH-SPECIMENS.6 — Sex
+
+Review the initial sex correspondences and agree how to handle `Not available`.
+
+### E-SET-CATCH-SPECIMENS.7 — Maturity
+
+Establish source scale and biological equivalences. Numeric equality is insufficient.
+
+### E-SET-CATCH-SPECIMENS.8 — Biological samples
+
+Free-text sample references do not establish material, preservation or destination. No parser is
+agreed.
+
+### E-SET-CATCH-SPECIMENS.9 — Depredation source
+
+Several predators can occur. Classification/combination/priority rules are not agreed.
+
+### E-SET-CATCH-SPECIMENS.10 — Observed predator
+
+A single target field cannot silently select one of several predators.
 
 ## E-SET-CATCH-SPECIMENS-SSI
 
+### E-SET-CATCH-SPECIMENS-SSI.1 — Specimen eligibility
+
+Use the same specimen population and identities. Eligibility and unmeasured parent rows remain open.
+
+### E-SET-CATCH-SPECIMENS-SSI.2 — Condition at capture and release
+
+Correspondence is pending. Preserve each observed state independently and do not infer release.
+
+### E-SET-CATCH-SPECIMENS-SSI.3 — Gear interaction
+
+Target model currently has no reference binding. Agree vocabulary and correspondence before use.
+
+### E-SET-CATCH-SPECIMENS-SSI.4 — Hook type
+
+Use the linked individual's hook. Never assume the first set composition.
+
+### E-SET-CATCH-SPECIMENS-SSI.5 — Bait condition
+
+Agree the relevant observation time and condition correspondence.
+
+### E-SET-CATCH-SPECIMENS-SSI.6 — Bait type
+
+Explicit individual-bait correspondence is pending.
+
+### E-SET-CATCH-SPECIMENS-SSI.7 — Leader material
+
+IRD must approve set-to-individual fallback. Distinct materials are ambiguous. Repeated equal
+materials alone are not ambiguity.
+
+### E-SET-CATCH-SPECIMENS-SSI.8 — Photo references
+
+Agree the photo-reference format and handling of several references.
+
+### E-SET-CATCH-SPECIMENS-SSI.9 — Depredation source
+
+Several predators can occur. Classification/combination/priority rules are not agreed.
+
+### E-SET-CATCH-SPECIMENS-SSI.10 — Observed predator
+
+A single target field cannot silently select one of several predators.
+
 ## E-SET-TAG-DETAILS
+
+### E-SET-TAG-DETAILS.1 — Tag record eligibility
+
+Only verified tag information attached to the same exported specimen. No ID-only placeholder.
+
+### E-SET-TAG-DETAILS.2 — Release, recovery and tag type
+
+A tag number alone does not establish this event or tag type.
+
+### E-SET-TAG-DETAILS.3 — Tag identifier
+
+Confirm this is a tag identifier. It does not establish tag type, deployment or recovery.
