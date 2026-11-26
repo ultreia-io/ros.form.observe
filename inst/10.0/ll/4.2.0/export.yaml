@@ -166,214 +166,72 @@ sheets:
         note: V-TRIP.4
   V-ATTRIBUTES:
     rows:
-      status: pending
-      rule: pending_rows
+      rule: one_row
       inputs:
         records: {sheet: ll_common.trip, within: ll_common.trip}
-      note: "Optional attributes are omitted; decide no rows versus a trip-ID-only row."
+      note: V-ATTRIBUTES.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
       vessel_attributes_gross_tonnage:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
+        rule: vessel_measurement
+        inputs:
+          value: {field: vessel}
+        parameters: {property: grosstonnage, digits: 0}
+        note: V-ATTRIBUTES.2
       vessel_attributes_loa_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
+        rule: vessel_measurement
+        inputs:
+          value: {field: vessel}
+        parameters: {property: length}
+        note: V-ATTRIBUTES.3
       vessel_attributes_hull_material:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
+        inputs:
+          value: {field: vessel}
+        note: V-ATTRIBUTES.4
       vessel_attributes_main_engine_1_make:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
+        inputs:
+          value: {field: vessel}
+        note: V-ATTRIBUTES.5
       vessel_attributes_main_engine_1_power_value:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_main_engine_1_power_unit:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_main_engine_2_make:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_main_engine_2_power_value:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_main_engine_2_power_unit:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_storage_capacity_m3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_preservation_methods_method_1:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_preservation_methods_method_2:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_preservation_methods_method_3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_preservation_methods_method_4:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_storage_types_type_1:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_storage_types_type_2:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_fish_storage_types_type_3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_autonomy_range_value:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_attributes_autonomy_range_unit:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_gnss:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_vms:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_ais:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_radars:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_track_plotter:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_depth_sounder:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_sonar:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_doppler_current_meter:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_xbt:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_vhf_radios:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_hf_radios:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_satcom:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      vessel_electronics_fis:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_1_category_1:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_1_storage_disposal_method_1:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_2_category_2:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_2_storage_disposal_method_2:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_3_category_3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_3_storage_disposal_method_3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_4_category_4:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
-      waste_management_details_4_storage_disposal_method_4:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: optional vessel attributes remain empty; RAV consolidation is separate."
+        inputs:
+          value: {field: vessel}
+        note: V-ATTRIBUTES.6
+      vessel_attributes_main_engine_1_power_unit: {note: V-ATTRIBUTES.6}
+      vessel_attributes_main_engine_2_make: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_main_engine_2_power_value: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_main_engine_2_power_unit: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_storage_capacity_m3: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_preservation_methods_method_1: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_preservation_methods_method_2: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_preservation_methods_method_3: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_preservation_methods_method_4: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_storage_types_type_1: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_storage_types_type_2: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_fish_storage_types_type_3: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_autonomy_range_value: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_attributes_autonomy_range_unit: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_gnss: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_vms: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_ais: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_radars: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_track_plotter: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_depth_sounder: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_sonar: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_doppler_current_meter: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_xbt: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_vhf_radios: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_hf_radios: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_satcom: {status: omitted, note: V-ATTRIBUTES.7}
+      vessel_electronics_fis: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_1_category_1: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_1_storage_disposal_method_1: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_2_category_2: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_2_storage_disposal_method_2: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_3_category_3: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_3_storage_disposal_method_3: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_4_category_4: {status: omitted, note: V-ATTRIBUTES.7}
+      waste_management_details_4_storage_disposal_method_4: {status: omitted, note: V-ATTRIBUTES.7}
   G-GENERAL:
     rows:
       rule: one_row
