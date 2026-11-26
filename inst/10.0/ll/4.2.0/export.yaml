@@ -116,76 +116,54 @@ sheets:
     fields:
       observed_trip_id:
         rule: identity_from_cache
-      vessel_departure_port_country:
-        status: pending
-        rule: harbour_country
-        inputs:
-          value: {field: departureHarbour}
-        parameters: {target: refs_admin.countries}
-        note: "Resolve the reporting-country meaning; no global FRA to REU substitution."
+      vessel_departure_port_country: {status: omitted, note: V-TRIP.1}
       vessel_departure_port_port:
-        status: pending
         rule: harbour_port
         inputs:
           value: {field: departureHarbour}
-        parameters: {target: refs_admin.ports}
-        note: "ROS ports have no locode column. Confirm canonical codes where REULPT and FRARELPT coexist."
+        note: V-TRIP.2
       vessel_departure_port_latitude:
-        status: pending
         rule: harbour_coordinate
         inputs:
           value: {field: departureHarbour}
         parameters: {property: latitude}
-        note: "Confirm harbour coordinates represent this endpoint; they do not provide an at-sea position."
+        note: V-TRIP.3
       vessel_departure_port_longitude:
-        status: pending
         rule: harbour_coordinate
         inputs:
           value: {field: departureHarbour}
         parameters: {property: longitude}
-        note: "Confirm harbour coordinates represent this endpoint; they do not provide an at-sea position."
+        note: V-TRIP.3
       vessel_departure_date_time:
-        status: pending
         rule: date_at_time
         inputs:
           value: {field: startDate}
-        parameters: {time: "00:00", timezone: null}
-        note: "Reporting time is agreed, timezone is unresolved; this is not an observed movement time."
-      vessel_return_port_country:
-        status: pending
-        rule: harbour_country
-        inputs:
-          value: {field: landingHarbour}
-        parameters: {target: refs_admin.countries}
-        note: "Resolve the reporting-country meaning; no global FRA to REU substitution."
+        parameters: {time: "00:00", timezone: UTC}
+        note: V-TRIP.4
+      vessel_return_port_country: {status: omitted, note: V-TRIP.1}
       vessel_return_port_port:
-        status: pending
         rule: harbour_port
         inputs:
           value: {field: landingHarbour}
-        parameters: {target: refs_admin.ports}
-        note: "ROS ports have no locode column. Confirm canonical codes where REULPT and FRARELPT coexist."
+        note: V-TRIP.2
       vessel_return_port_latitude:
-        status: pending
         rule: harbour_coordinate
         inputs:
           value: {field: landingHarbour}
         parameters: {property: latitude}
-        note: "Confirm harbour coordinates represent this endpoint; they do not provide an at-sea position."
+        note: V-TRIP.3
       vessel_return_port_longitude:
-        status: pending
         rule: harbour_coordinate
         inputs:
           value: {field: landingHarbour}
         parameters: {property: longitude}
-        note: "Confirm harbour coordinates represent this endpoint; they do not provide an at-sea position."
+        note: V-TRIP.3
       vessel_return_date_time:
-        status: pending
         rule: date_at_time
         inputs:
           value: {field: endDate}
-        parameters: {time: "23:59", timezone: null}
-        note: "Reporting time is agreed, timezone is unresolved; this is not an observed movement time."
+        parameters: {time: "23:59", timezone: UTC}
+        note: V-TRIP.4
   V-ATTRIBUTES:
     rows:
       status: pending

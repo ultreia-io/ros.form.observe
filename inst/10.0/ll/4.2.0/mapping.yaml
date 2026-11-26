@@ -19,6 +19,10 @@ mappings:
     source:
       table: common.country
       property: iso3code
+  refs_admin.ports:
+    source:
+      table: common.harbour
+    file: correspondences/refs_admin.ports.csv
   refs_fishery.hull_material_types:
     source:
       table: common.hullmaterial
