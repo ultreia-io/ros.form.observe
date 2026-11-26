@@ -24,9 +24,13 @@ In the first pass, O-INFO stores the ObServe `trip.topiaId` under `observed_trip
 The following sheets use `identity_from_cache` to reuse that value as their trip key.
 Each trip starts with an empty cache.
 
-In the final pass, use the resolved ROS fields to construct the ROS trip ID once. Replace the provisional identifier
-in the O-INFO row and every trip key that refers to it, then validate and write the workbook.
-Retain the source `topiaId` for traceability. The final ID construction remains to be agreed.
+The last finalization rule builds `YYYY-MM-DD/observer-IOTC-ID/vessel-IOTC-ID/LL`. It uses the UTC
+departure date from V-TRIP, the IOTC observer ID from O-INFO, the IOTC vessel number from V-INFO and
+the gear group from the ROS form model.
+
+The rule follows the form model's parent keys and replaces the provisional ID wherever it identifies
+this trip. The source `topiaId` stays in the source records for traceability. If a required value
+is missing, the rule keeps the provisional ID and records which value is missing.
 
 ### O-INFO.2 — IOTC observer ID
 

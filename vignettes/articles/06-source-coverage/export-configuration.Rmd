@@ -79,10 +79,15 @@ Set `pending`, `unavailable`, or `omitted` explicitly.
 
 The export context combines shared callbacks with the callbacks for the selected gear.
 
-O-INFO declares the IOTC observer ID as `omitted` in the first pass.
-`export_ros_trip()` runs a prepared export plan and supplies `finalize_ros_trip()` to the engine.
-The finalizer fills the ID from the ROS observer registry after the tables are assembled. It also
-tries the vessel's IMO and IRCS lookups if its IOTC number is still blank.
+`export_ros_trip()` runs the prepared export plan and passes the assembled tables to
+`finalize_ros_trip()`. The finalizer applies the rules in the export context in order.
+Each rule takes the current export result and the export context and returns the updated result.
+
+1. Look up the IOTC observer ID using the exported name.
+2. Recover a missing IOTC vessel number using IMO or IRCS.
+3. Copy fishing master details to the skipper fields.
+4. Fill departure and return countries from the ROS port catalogue.
+5. Build the final trip ID and update its keys across the ROS sheets.
 
 Declare a field with no usable source as `{status: unavailable}`. The sheet article explains the source limitation.
 

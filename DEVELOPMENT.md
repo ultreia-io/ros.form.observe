@@ -19,7 +19,7 @@ The files organize functions in one package namespace. You do not source each fi
 | `export-runner.R`            | Prepare batches, extract trips and run exports. |
 | `export-rules.R`             | Implement rules shared by all gears.         |
 | `ll-export-rules.R`          | Implement the longline field rules.          |
-| `export-finalization.R`      | Resolve ROS fields after the export plan.    |
+| `export-finalization.R`      | Apply the finalization rules in order.        |
 | `observe-constants.R`        | Define ObServe versions.                     |
 
 Public operations appear before internal helpers in each R file.
