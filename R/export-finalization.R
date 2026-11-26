@@ -7,6 +7,7 @@
 #'   or unresolved diagnostics. The trip ID remains provisional.
 #' @details [export_ros_trip()] supplies this function to the export engine.
 #'   The finalizer also copies the fishing master's name and nationality to the skipper.
+#'   For longline trips, it fills departure and return countries from the resolved ports.
 #' @export
 finalize_ros_trip <- function(export_result, export_context) {
   sheet <- "O-INFO"
@@ -27,6 +28,8 @@ finalize_ros_trip <- function(export_result, export_context) {
   export_result <- record_trip_identity(export_result, sheet, id_field, "resolve_iotc_observer_id", resolution)
   export_result <- finalize_vessel_identity(export_result, export_context$ros_references)
   export_result <- copy_fishing_master_to_skipper(export_result)
+  if (identical(export_context$settings$gear, ros.form.model::ROS_FORM_LL))
+    export_result <- fill_ll_trip_port_countries(export_result, export_context$ros_references)
   export_result$ready_to_write <- !nrow(export_result$diagnostics) && setequal(
     names(export_result$tables), names(form.model::form_sheets(export_context$ros_form_model)))
   export_result
@@ -124,5 +127,25 @@ copy_fishing_master_to_skipper <- function(export_result) {
   vessel$personnel_skipper_captain_full_name <- vessel$personnel_fishing_master_full_name
   vessel$personnel_skipper_captain_nationality <- vessel$personnel_fishing_master_nationality
   export_result$tables[["V-INFO"]] <- vessel
+  export_result
+}
+
+#' Fill longline departure and return countries from the resolved ports
+#' @param export_result Export result with any first-pass V-TRIP row.
+#' @param ros_references Prepared ROS reference lookups.
+#' @return The export result with the port countries filled when available.
+#' @keywords internal
+fill_ll_trip_port_countries <- function(export_result, ros_references) {
+  trip <- export_result$tables[["V-TRIP"]]
+  if (is.null(trip) || !nrow(trip)) return(export_result)
+  ports <- ros_references[["code_lists/refs_admin.ports/code"]]
+  country_fields <- c(
+    vessel_departure_port_country = "vessel_departure_port_port",
+    vessel_return_port_country = "vessel_return_port_port")
+  for (field in names(country_fields)) {
+    rows <- form.references::reference_match_rows(ports, trip[[country_fields[[field]]]])[[1L]]
+    trip[[field]] <- if (length(rows) == 1L) ports$data$country_code[[rows]] else NA_character_
+  }
+  export_result$tables[["V-TRIP"]] <- trip
   export_result
 }

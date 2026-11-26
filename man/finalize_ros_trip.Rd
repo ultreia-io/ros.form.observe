@@ -21,4 +21,5 @@ Finalize the ROS fields for one trip
 \details{
 \code{\link[=export_ros_trip]{export_ros_trip()}} supplies this function to the export engine.
 The finalizer also copies the fishing master's name and nationality to the skipper.
+For longline trips, it fills departure and return countries from the resolved ports.
 }
