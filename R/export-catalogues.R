@@ -3,8 +3,8 @@
 #' Prepare the catalogue snapshot for ObServe source data
 #' @param export_settings Export settings from [export_settings()].
 #' @return The absolute path to the ObServe catalogue snapshot.
-#' @details Selects the tables required by the ObServe form model and the
-#'   source lookups that read catalogue values for the selected mapping.
+#' @details Selects the tables required by the ObServe form model, the
+#'   source lookups for the mapping and the export rules.
 #'   The prepared reference YAML supplies the catalogue sources.
 #'   Reuses an existing snapshot after checking that it has the required tables.
 #' @export
@@ -17,7 +17,7 @@ prepare_observe_catalogue <- function(export_settings) {
     system.file(export_settings$observe_version, export_settings$gear, "references.yaml",
       package = "ros.form.observe", mustWork = TRUE),
     paths$observe_catalogue_directory,
-    observe_mapping_tables(mapping),
+    observe_export_tables(mapping, export_settings$gear),
     sources_path = paths$observe_references_path
   )$directory
 }
@@ -44,17 +44,21 @@ prepare_ros_catalogue <- function(export_settings) {
 
 # Internal helpers ----------------------------------------------------------
 
-#' Find the ObServe tables read by property-based mappings
+#' Find additional ObServe tables read by the mappings and export rules
 #' @param mapping Loaded mapping configuration.
+#' @param gear Selected ROS form gear.
 #' @return Table IDs grouped by catalogue.
 #' @keywords internal
-observe_mapping_tables <- function(mapping) {
+observe_export_tables <- function(mapping, gear) {
   tables <- unlist(lapply(mapping$mappings, function(alternatives) {
     lapply(alternatives, function(entry) {
       if (!is.null(entry$source$property)) entry$source$table
     })
   }), use.names = FALSE)
-  stats::setNames(list(tables), mapping$catalogues$source$catalogue)
+  required <- stats::setNames(list(tables), mapping$catalogues$source$catalogue)
+  if (identical(gear, ros.form.model::ROS_FORM_LL))
+    required$code_lists <- c(required$code_lists, "common.enginemake")
+  required
 }
 
 #' Find the target tables read by ROS mappings

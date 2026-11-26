@@ -16,8 +16,8 @@ The absolute path to the ObServe catalogue snapshot.
 Prepare the catalogue snapshot for ObServe source data
 }
 \details{
-Selects the tables required by the ObServe form model and the
-source lookups that read catalogue values for the selected mapping.
+Selects the tables required by the ObServe form model, the
+source lookups for the mapping and the export rules.
 The prepared reference YAML supplies the catalogue sources.
 Reuses an existing snapshot after checking that it has the required tables.
 }

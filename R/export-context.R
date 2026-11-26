@@ -47,7 +47,7 @@ prepare_export_references <- function(export_context) {
   observe_catalogue <- prepare_export_catalogue(export_context$observe_form_model,
     system.file(export_context$settings$observe_version, export_context$settings$gear,
       "references.yaml", package = "ros.form.observe", mustWork = TRUE),
-    paths$observe_catalogue_directory, observe_mapping_tables(mapping),
+    paths$observe_catalogue_directory, observe_export_tables(mapping, export_context$settings$gear),
     sources_path = paths$observe_references_path)
   ros_catalogue <- prepare_export_catalogue(export_context$ros_form_model,
     system.file("references.yaml", package = "ros.form.references", mustWork = TRUE),
@@ -88,6 +88,11 @@ get_shared_export_rules <- function() {
     person_full_name = read_observe_person_name,
     personnel_fishing_master_nationality = resolve_fishing_master_nationality,
     vessel_identity = read_vessel_identity,
+    vessel_measurement = read_vessel_measurement,
+    vessel_attributes_hull_material = resolve_vessel_hull_material,
+    vessel_attributes_main_engine_1_make = read_vessel_engine_make,
+    vessel_attributes_main_engine_1_power_value = read_vessel_engine_power_kw,
+    vessel_attributes_main_engine_1_power_unit = read_vessel_engine_power_unit,
     harbour_port = resolve_harbour_port,
     harbour_coordinate = read_harbour_coordinate,
     date_at_time = combine_trip_date_and_time

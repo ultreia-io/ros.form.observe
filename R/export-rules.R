@@ -138,6 +138,80 @@ find_observe_vessel <- function(vessel_id, observe_references) {
   if (length(rows) == 1L) vessels$data[rows, , drop = FALSE] else NULL
 }
 
+#' Read a numeric vessel attribute from ObServe
+#' @param inputs ObServe vessel identifier supplied as `value`.
+#' @param context Rule context containing the ObServe vessel lookup.
+#' @param parameters Vessel property and optional number of rounding digits.
+#' @return The observed number, optionally rounded, or an omitted result.
+#' @keywords internal
+read_vessel_measurement <- function(inputs, context, parameters) {
+  vessel <- find_observe_vessel(inputs$value, context$resources$observe_references)
+  value <- as.numeric(vessel[[parameters$property]])
+  if (!length(value) || !is.finite(value)) return(list(status = "omitted"))
+  if (!is.null(parameters$digits)) value <- round(value, parameters$digits)
+  value
+}
+
+#' Map the ObServe vessel hull material to a ROS code
+#' @param inputs ObServe vessel identifier supplied as `value`.
+#' @param context Rule context containing the vessel lookup and hull material mapping.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The ROS code, an omitted result, or an unresolved diagnostic.
+#' @keywords internal
+resolve_vessel_hull_material <- function(inputs, context, parameters) {
+  vessel <- find_observe_vessel(inputs$value, context$resources$observe_references)
+  material <- vessel$hullmaterial
+  if (is.null(material) || is.na(material) || !nzchar(material)) return(list(status = "omitted"))
+  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+    "refs_fishery.hull_material_types", material)
+  if (identical(mapped$status, "resolved")) return(mapped$target_value)
+  list(status = "unresolved", message = "Could not map the ObServe vessel hull material.",
+    details = list(mapping_status = mapped$status))
+}
+
+#' Read the main engine make from the ObServe catalogue
+#' @param inputs ObServe vessel identifier supplied as `value`.
+#' @param context Rule context containing the ObServe vessel lookup and engine make table.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The recorded make label or an omitted result.
+#' @keywords internal
+read_vessel_engine_make <- function(inputs, context, parameters) {
+  vessel <- find_observe_vessel(inputs$value, context$resources$observe_references)
+  make <- vessel$enginemake
+  if (is.null(make) || is.na(make) || !nzchar(make)) return(list(status = "omitted"))
+  engines <- context$resources$reference_tables$observe$code_lists$data[["common.enginemake"]]
+  label <- engines$label1[engines$topiaid %in% make]
+  if (length(label) != 1L || is.na(label) || !nzchar(trimws(label))) return(list(status = "omitted"))
+  label
+}
+
+#' Read the main engine power in whole kilowatts
+#' @param inputs ObServe vessel identifier supplied as `value`.
+#' @param context Rule context containing the ObServe vessel lookup.
+#' @param parameters Arguments supplied by the export engine.
+#' @return Power in whole kW, or an omitted result.
+#' @keywords internal
+read_vessel_engine_power_kw <- function(inputs, context, parameters) {
+  vessel <- find_observe_vessel(inputs$value, context$resources$observe_references)
+  if (is.null(vessel)) return(list(status = "omitted"))
+  kilowatts <- as.numeric(vessel$powerkw)
+  if (!length(kilowatts) || !is.finite(kilowatts))
+    kilowatts <- as.numeric(vessel$powercv) * 0.73549875
+  if (!length(kilowatts) || !is.finite(kilowatts)) return(list(status = "omitted"))
+  round(kilowatts)
+}
+
+#' Supply the power unit when the main engine power was filled
+#' @param inputs,parameters Arguments supplied by the export engine.
+#' @param context Rule context containing the preceding field values.
+#' @return The canonical kW code or an omitted result.
+#' @keywords internal
+read_vessel_engine_power_unit <- function(inputs, context, parameters) {
+  power <- context$target_row[["vessel_attributes_main_engine_1_power_value"]]
+  if (is.null(power) || is.na(power)) return(list(status = "omitted"))
+  "kW"
+}
+
 #' Resolve the ROS port code for an ObServe harbour
 #' @param inputs ObServe harbour identifier supplied as `value`.
 #' @param context Rule context containing harbour and ROS port references.
