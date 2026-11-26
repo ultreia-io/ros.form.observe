@@ -247,21 +247,21 @@ sheets:
           sets: {sheet: ll_observation.fishingSet, field: shooterUsed, within: ll_common.trip}
           equipment: {sheet: ll_common.gearUseFeatures, fields: [gear, usedInTrip], within: ll_common.trip}
         parameters: {equipment: line_setter}
-        note: "Distinguish equipment availability from use; a false default is not proof of absence."
+        note: G-GENERAL.1
       special_equipment_or_machinery_line_hauler:
         status: pending
         rule: trip_equipment
         inputs:
           equipment: {sheet: ll_common.gearUseFeatures, fields: [gear, usedInTrip], within: ll_common.trip}
         parameters: {equipment: line_hauler}
-        note: "Candidate gear records are not an established source for this equipment; do not default to FALSE, NAV or UNK."
+        note: G-GENERAL.2
       special_equipment_or_machinery_bait_casting_machine:
         status: pending
         rule: trip_equipment
         inputs:
           equipment: {sheet: ll_common.gearUseFeatures, fields: [gear, usedInTrip], within: ll_common.trip}
         parameters: {equipment: bait_casting_machine}
-        note: "Candidate gear records are not an established source for this equipment; do not default to FALSE, NAV or UNK."
+        note: G-GENERAL.3
   G-CONFIG-BRANCHLINES:
     rows:
       rule: configurations
@@ -275,138 +275,34 @@ sheets:
         inputs:
           value: {field: topiaId}
         parameters: {key: configuration}
-      branchline_configurations_section_id:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      branchline_configurations_material_type:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      branchline_configurations_length_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      branchline_configurations_diameter_cm:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      additional_branchline_details_storage_1:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      additional_branchline_details_storage_2:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      additional_branchline_details_storage_3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
-      additional_branchline_details_storage_4:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Agreed scope: trip/configuration identifiers only; section and storage meanings remain unresolved."
+      branchline_configurations_section_id: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_configurations_material_type: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_configurations_length_m: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_configurations_diameter_cm: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      additional_branchline_details_storage_1: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      additional_branchline_details_storage_2: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      additional_branchline_details_storage_3: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      additional_branchline_details_storage_4: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
   G-CONFIG-MITIGATION-DEVICES:
-    rows:
-      status: omitted
-      rule: no_rows
-      inputs: {}
-      note: "Agreed scope: no ID-only placeholder or incomplete tori-line row."
+    rows: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.1}
     fields:
-      observed_trip_id:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_tori_line_length_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_streamer_type:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_streamer_reach_surface:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_streamer_line_length_max_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_streamer_line_length_min_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_streamer_number_per_line:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_distance_between_streamers_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_tori_line_attached_height_m:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_towed_objects_type:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_towed_objects_number:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      tori_line_details_tori_line_sketch_in_trip_report:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      other_mitigation_devices_device_1:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      other_mitigation_devices_device_2:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      other_mitigation_devices_device_3:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      other_mitigation_devices_device_4:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
-      other_mitigation_devices_device_5:
-        status: omitted
-        rule: omit
-        inputs: {}
-        note: "Sheet has no data rows in the agreed scope; configuration measurements are unsupported."
+      observed_trip_id: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_tori_line_length_m: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_streamer_type: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_streamer_reach_surface: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_streamer_line_length_max_m: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_streamer_line_length_min_m: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_streamer_number_per_line: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_distance_between_streamers_m: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_tori_line_attached_height_m: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_towed_objects_type: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_towed_objects_number: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      tori_line_details_tori_line_sketch_in_trip_report: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      other_mitigation_devices_device_1: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      other_mitigation_devices_device_2: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      other_mitigation_devices_device_3: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      other_mitigation_devices_device_4: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
+      other_mitigation_devices_device_5: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
   E-SET:
     rows:
       rule: each_set
@@ -426,7 +322,7 @@ sheets:
         inputs:
           value: {field: settingStartTimeStamp}
         parameters: {timezone: null}
-        note: "Confirm the stored timezone and serialization convention."
+        note: E-SET.1
       start_setting_position_latitude:
         rule: copy
         inputs:
@@ -441,7 +337,7 @@ sheets:
         inputs:
           value: {field: settingEndTimeStamp}
         parameters: {timezone: null}
-        note: "Confirm the stored timezone and serialization convention."
+        note: E-SET.1
       end_setting_position_latitude:
         rule: copy
         inputs:
@@ -460,14 +356,14 @@ sheets:
         inputs:
           speed: {field: shooterSpeed}
           used: {field: shooterUsed}
-        note: "Confirm stored knots and reporting when the shooter is unused; no artificial zero."
+        note: E-SET.2
       mainline_material:
         status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: lineType}
         parameters: {target: refs_fishery.line_material_types}
-        note: "Review the initial material correspondences; Polyvinyl has no agreed equivalent."
+        note: E-SET.3
       mainline_length_value: {status: unavailable}
       mainline_length_unit: {status: unavailable}
       clip_on_time_branchline:
@@ -475,7 +371,7 @@ sheets:
         rule: copy
         inputs:
           value: {field: timeBetweenHooks}
-        note: "Source is labelled seconds; confirm equivalence to branchline clip-on time."
+        note: E-SET.4
       clip_on_time_buoys: {status: unavailable}
       number_total_hooks_set:
         rule: copy
@@ -486,7 +382,7 @@ sheets:
         rule: unresolved
         inputs:
           baskets: {field: totalBasketsCount}
-        note: "No agreed line-layout rule; do not automatically subtract one from baskets."
+        note: E-SET.5
       number_radio_dhan_buoys_set: {status: unavailable}
       floatline_length_1_m:
         status: pending
@@ -494,27 +390,27 @@ sheets:
         inputs:
           compositions: {sheet: ll_observation.floatlinesComposition, fields: [topiaId, length, proportion], within: ll_observation.fishingSet}
         parameters: {slot: 1}
-        note: "Highest-proportion selection needs CTOI approval; define duplicate-length aggregation, ties and excess-value diagnostics."
+        note: E-SET.6
       floatline_length_2_m:
         status: pending
         rule: floatline_length
         inputs:
           compositions: {sheet: ll_observation.floatlinesComposition, fields: [topiaId, length, proportion], within: ll_observation.fishingSet}
         parameters: {slot: 2}
-        note: "Highest-proportion selection needs CTOI approval; define duplicate-length aggregation, ties and excess-value diagnostics."
+        note: E-SET.6
       floatline_length_3_m:
         status: pending
         rule: floatline_length
         inputs:
           compositions: {sheet: ll_observation.floatlinesComposition, fields: [topiaId, length, proportion], within: ll_observation.fishingSet}
         parameters: {slot: 3}
-        note: "Highest-proportion selection needs CTOI approval; define duplicate-length aggregation, ties and excess-value diagnostics."
+        note: E-SET.6
       number_hooks_between_floats:
         status: pending
         rule: copy
         inputs:
           value: {field: branchlinesPerBasketCount}
-        note: "Confirm basket/float and hook/branchline equivalence."
+        note: E-SET.7
       distance_between_branchlines_m: {status: unavailable}
       shark_lines_set: {status: unavailable}
       shark_lines_number: {status: unavailable}
@@ -524,63 +420,63 @@ sheets:
         inputs:
           compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, tracelineType, proportion], within: ll_observation.fishingSet}
         parameters: {target: refs_fishery.line_material_types}
-        note: "Keep one set row; distinct materials are ambiguous, equal materials need an agreed proportion aggregation."
+        note: E-SET.8
       leader_material_percentage:
         status: pending
         rule: leader_percentage
         inputs:
           compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, tracelineType, proportion], within: ll_observation.fishingSet}
         parameters: {target: refs_fishery.line_material_types}
-        note: "Keep one set row; distinct materials are ambiguous, equal materials need an agreed proportion aggregation."
+        note: E-SET.8
       branchline_length_minimum_value:
         status: pending
         rule: branchline_extreme
         inputs:
           compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, length], within: ll_observation.fishingSet}
         parameters: {bound: minimum}
-        note: "Confirm source lengths describe complete branchlines in metres; empty or missing lengths do not create extrema."
+        note: E-SET.9
       branchline_length_maximum_value:
         status: pending
         rule: branchline_extreme
         inputs:
           compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, length], within: ll_observation.fishingSet}
         parameters: {bound: maximum}
-        note: "Confirm source lengths describe complete branchlines in metres; empty or missing lengths do not create extrema."
+        note: E-SET.9
       target_species_species_1:
         status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
         parameters: {target: refs_biology.species, slot: 1}
-        note: "IRD must confirm trip targets apply to every set; ordering and more than four species remain open."
+        note: E-SET.10
       target_species_species_2:
         status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
         parameters: {target: refs_biology.species, slot: 2}
-        note: "IRD must confirm trip targets apply to every set; ordering and more than four species remain open."
+        note: E-SET.10
       target_species_species_3:
         status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
         parameters: {target: refs_biology.species, slot: 3}
-        note: "IRD must confirm trip targets apply to every set; ordering and more than four species remain open."
+        note: E-SET.10
       target_species_species_4:
         status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
         parameters: {target: refs_biology.species, slot: 4}
-        note: "IRD must confirm trip targets apply to every set; ordering and more than four species remain open."
+        note: E-SET.10
   E-SET-LIGHTS:
     rows:
       status: pending
       rule: light_rows
       inputs:
         records: {sheet: ll_observation.fishingSet, within: ll_common.trip}
-      note: "Decide row presence for recorded zero, missing categories and mixtures; never default a missing count to zero."
+      note: E-SET-LIGHTS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -595,28 +491,28 @@ sheets:
         inputs:
           value: {field: lightsticksType}
         parameters: {target: refs_fishery.light_types}
-        note: "Review the initial type correspondences; mixed categories do not supply counts for each component."
+        note: E-SET-LIGHTS.2
       colour:
         status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: lightsticksColor}
         parameters: {target: refs_fishery.light_colours}
-        note: "Review the initial colour correspondences; mixed categories do not supply counts for each component."
+        note: E-SET-LIGHTS.3
       number_of_lights:
         status: pending
         rule: light_total
         inputs:
           lights_per_basket: {field: lightsticksPerBasketCount}
           baskets: {field: totalBasketsCount}
-        note: "Confirm the count applies to every basket; retain missing inputs."
+        note: E-SET-LIGHTS.4
   E-SET-MITIGATION-MEASURES:
     rows:
       status: pending
       rule: pending_rows
       inputs:
         records: {sheet: ll_observation.fishingSet, within: ll_common.trip}
-      note: "Required observations and row presence are unresolved."
+      note: E-SET-MITIGATION-MEASURES.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -630,7 +526,7 @@ sheets:
         rule: unresolved
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        note: "Tori-line membership indicates a category, not the deployed count."
+        note: E-SET-MITIGATION-MEASURES.2
       minimum_deck_lighting_used: {status: unavailable}
       branchline_weighted:
         status: pending
@@ -638,74 +534,74 @@ sheets:
         inputs:
           weighting: {fields: [weightedSnap, weightedSwivel]}
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        note: "Define actual branchline weighting; default-false component flags do not establish absence."
+        note: E-SET-MITIGATION-MEASURES.3
       average_sinker_weight_g:
         status: pending
         rule: unresolved
         inputs:
           components: {fields: [snapWeight, swivelWeight]}
-        note: "Component weights are kg, but their sum is not an established average sinker weight."
+        note: E-SET-MITIGATION-MEASURES.4
       percent_branchline_weighted:
         status: pending
         rule: unresolved
         inputs:
           weighting: {fields: [weightedSnap, weightedSwivel]}
-        note: "No measured weighting proportion; equipment presence must not become 100 percent."
+        note: E-SET-MITIGATION-MEASURES.5
       hook_sinker_distance_cm: {status: unavailable}
       hook_pods:
         status: pending
         rule: unresolved
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        note: "Underwater-setting equipment does not establish hook-pod use; no FALSE default."
+        note: E-SET-MITIGATION-MEASURES.6
       branchline_details_configuration_number:
         status: pending
         rule: configuration_link
         inputs:
           configurations: {sheet: ll_observation.branchlinesComposition, field: topiaId, within: ll_observation.fishingSet}
-        note: "Confirm the configuration association; never take the first of several compositions."
+        note: E-SET-MITIGATION-MEASURES.7
       branchline_details_num_branchlines_set:
         status: pending
         rule: unresolved
         inputs:
           hooks: {field: totalHooksCount}
           configurations: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, proportion], within: ll_observation.fishingSet}
-        note: "Confirm hooks/branchlines equivalence and allocation across configurations."
+        note: E-SET-MITIGATION-MEASURES.8
       other_mitigation_measures_used_measure_1:
         status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
         parameters: {slot: 1, target: refs_fishery.mitigation_devices}
-        note: "Correspondence, order, overflow and fewer than four measures need a rule; no NO default."
+        note: E-SET-MITIGATION-MEASURES.9
       other_mitigation_measures_used_measure_2:
         status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
         parameters: {slot: 2, target: refs_fishery.mitigation_devices}
-        note: "Correspondence, order, overflow and fewer than four measures need a rule; no NO default."
+        note: E-SET-MITIGATION-MEASURES.9
       other_mitigation_measures_used_measure_3:
         status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
         parameters: {slot: 3, target: refs_fishery.mitigation_devices}
-        note: "Correspondence, order, overflow and fewer than four measures need a rule; no NO default."
+        note: E-SET-MITIGATION-MEASURES.9
       other_mitigation_measures_used_measure_4:
         status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
         parameters: {slot: 4, target: refs_fishery.mitigation_devices}
-        note: "Correspondence, order, overflow and fewer than four measures need a rule; no NO default."
+        note: E-SET-MITIGATION-MEASURES.9
   E-SET-HOOKS:
     rows:
       status: pending
       rule: composition_rows
       inputs:
         records: {sheet: ll_observation.hooksComposition, within: ll_common.trip}
-      note: "Agree grouping by the resolved hook code and aggregation of proportions."
+      note: E-SET-HOOKS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -720,26 +616,26 @@ sheets:
         inputs:
           hook: {fields: [hookType, hookSize]}
         parameters: {target: refs_fishery.hook_and_terminal_devices}
-        note: "Use actual sizes; no fixed or invented replacement for Unknown."
+        note: E-SET-HOOKS.2
       hooks_and_terminal_devices_percentage:
         status: pending
         rule: copy
         inputs:
           value: {field: proportion}
-        note: "Copy only for one source composition; aggregation is needed if target codes collapse source categories."
+        note: E-SET-HOOKS.3
       hooks_and_terminal_devices_variations:
         status: pending
         rule: copy
         inputs:
           value: {field: hookOffset}
-        note: "Confirm offset meaning and the ROS variation representation."
+        note: E-SET-HOOKS.4
   E-SET-BAITS:
     rows:
       status: pending
       rule: composition_rows
       inputs:
         records: {sheet: ll_observation.baitsComposition, within: ll_common.trip}
-      note: "Agree grouping by resolved species/condition and handling artificial bait."
+      note: E-SET-BAITS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -754,20 +650,20 @@ sheets:
         inputs:
           value: {field: baitSettingStatus}
         parameters: {target: refs_biology.bait_conditions}
-        note: "Defrosted does not establish whole/chopped; fresh does not establish dead."
+        note: E-SET-BAITS.2
       bait_species:
         status: pending
         rule: bait_species
         inputs:
           value: {field: baitType}
         parameters: {target: refs_biology.bait_species}
-        note: "Explicit bait correspondence is still required; artificial bait cannot populate a species code."
+        note: E-SET-BAITS.3
       bait_percentage:
         status: pending
         rule: copy
         inputs:
           value: {field: proportion}
-        note: "Confirm target-key grouping and proportion aggregation."
+        note: E-SET-BAITS.4
       bait_dye_colour: {status: unavailable}
   E-SET-HAULING:
     rows:
@@ -788,7 +684,7 @@ sheets:
         inputs:
           value: {field: haulingStartTimeStamp}
         parameters: {timezone: null}
-        note: "Confirm the stored timezone and serialization convention."
+        note: E-SET-HAULING.1
       start_hauling_position_latitude:
         rule: copy
         inputs:
@@ -803,7 +699,7 @@ sheets:
         inputs:
           value: {field: haulingEndTimeStamp}
         parameters: {timezone: null}
-        note: "Confirm the stored timezone and serialization convention."
+        note: E-SET-HAULING.1
       end_hauling_position_latitude:
         rule: copy
         inputs:
@@ -822,21 +718,21 @@ sheets:
         rule: unresolved
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        note: "Recorded mitigation membership does not establish a bird-scaring device used at the hauler."
+        note: E-SET-HAULING.2
       number_branchline_haulings_observed:
         status: pending
         rule: unresolved
         inputs:
           deployed: {field: totalHooksCount}
           branchlines: {sheet: ll_observation.branchline, field: topiaId, within: ll_observation.fishingSet}
-        note: "Neither deployed hooks nor enumerated branchlines prove observation coverage or retrieved counts."
+        note: E-SET-HAULING.3
       number_of_hooks_retrieved_during_observation:
         status: pending
         rule: unresolved
         inputs:
           deployed: {field: totalHooksCount}
           branchlines: {sheet: ll_observation.branchline, field: topiaId, within: ll_observation.fishingSet}
-        note: "Neither deployed hooks nor enumerated branchlines prove observation coverage or retrieved counts."
+        note: E-SET-HAULING.3
       sampling_protocol: {status: unavailable}
   E-SET-HAULING-BITEOFFS:
     rows:
@@ -844,7 +740,7 @@ sheets:
       rule: pending_rows
       inputs:
         records: {sheet: ll_observation.branchline, within: ll_common.trip}
-      note: "Need bite-off event semantics, observed coverage and configuration assignment."
+      note: E-SET-HAULING-BITEOFFS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -859,13 +755,13 @@ sheets:
         inputs:
           branchlines: {field: topiaId, within: ll_observation.fishingSet}
           configurations: {sheet: ll_observation.branchlinesComposition, field: topiaId, within: ll_observation.fishingSet}
-        note: "No accepted individual-to-configuration association; keep the shared configuration identity."
+        note: E-SET-HAULING-BITEOFFS.2
       branchline_number_of_biteoffs:
         status: pending
         rule: unresolved
         inputs:
           branchlines: {fields: [topiaId, traceCutOff, hookLost], within: ll_observation.fishingSet}
-        note: "Confirm event semantics and actual observation; false defaults do not establish a zero count."
+        note: E-SET-HAULING-BITEOFFS.3
   E-SET-CATCHES:
     rows:
       rule: catch_rows
@@ -895,21 +791,21 @@ sheets:
         inputs:
           value: {field: catchFate}
         parameters: {target: refs_biology.fate_types}
-        note: "Review retained/discarded correspondences; escaped catches remain unresolved."
+        note: E-SET-CATCHES.1
       fate_code:
         status: pending
         rule: fate_reason
         inputs:
           fate: {field: catchFate}
         parameters: {target: refs_biology.fates}
-        note: "Broad fate does not establish a discard reason or sale; detailed reason source is unresolved."
+        note: E-SET-CATCHES.2
       sampling_method:
         status: pending
         rule: unresolved
         inputs:
           acquisition: {field: acquisitionMode}
           method: {sheet: ll_common.trip, field: observationMethod}
-        note: "Acquisition mode and observation programme do not establish exhaustive or sampled catch estimation."
+        note: E-SET-CATCHES.3
       number_of_fish:
         rule: copy
         inputs:
@@ -920,26 +816,26 @@ sheets:
         inputs:
           value: {field: weightMeasureType}
         parameters: {target: refs_biology.weight_measurements}
-        note: "Use the E-SET-CATCHES target binding; review the initial whole/gutted/headed-and-gutted correspondences."
+        note: E-SET-CATCHES.4
       weight_value_kg:
         rule: copy
         inputs:
           value: {field: totalWeight}
-        note: "This is the grouped catch total; do not distribute it into specimen weights."
+        note: E-SET-CATCHES.5
       weight_estimation_method:
         status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: weightMeasureMethod}
         parameters: {target: refs_biology.weight_measurement_tools}
-        note: "Review the recorded Unknown method correspondence; never use it for missing input."
+        note: E-SET-CATCHES.6
   E-SET-CATCH-SPECIMENS:
     rows:
       status: pending
       rule: specimen_rows
       inputs:
         records: {sheet: ll_observation.catch, within: ll_common.trip}
-      note: "One row per actual animal, not per measurement; count expansion is forbidden."
+      note: E-SET-CATCH-SPECIMENS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -965,137 +861,137 @@ sheets:
         inputs:
           acquisition: {field: acquisitionMode}
           method: {sheet: ll_common.trip, field: observationMethod}
-        note: "Recording a measurement does not establish line-hauling observation; no LH default."
+        note: E-SET-CATCH-SPECIMENS.2
       sampling_method:
         status: pending
         rule: unresolved
         inputs:
           acquisition: {field: acquisitionMode}
           method: {sheet: ll_common.trip, field: observationMethod}
-        note: "No established sampling design; no RM default."
+        note: E-SET-CATCH-SPECIMENS.3
       length_1_type:
         status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 1, component: type}
-        note: "Share slot ordering across type/value/tool; agree type correspondence and units. More than two lengths needs a diagnostic and selection policy."
+        note: E-SET-CATCH-SPECIMENS.4
       length_1_value_cm:
         status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 1, component: value_cm}
-        note: "Share slot ordering across type/value/tool; agree type correspondence and units. More than two lengths needs a diagnostic and selection policy."
+        note: E-SET-CATCH-SPECIMENS.4
       length_1_measuring_tool:
         status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 1, component: measuring_tool}
-        note: "Share slot ordering across type/value/tool; agree type correspondence and units. More than two lengths needs a diagnostic and selection policy."
+        note: E-SET-CATCH-SPECIMENS.4
       length_2_type:
         status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 2, component: type}
-        note: "Share slot ordering across type/value/tool; agree type correspondence and units. More than two lengths needs a diagnostic and selection policy."
+        note: E-SET-CATCH-SPECIMENS.4
       length_2_value_cm:
         status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 2, component: value_cm}
-        note: "Share slot ordering across type/value/tool; agree type correspondence and units. More than two lengths needs a diagnostic and selection policy."
+        note: E-SET-CATCH-SPECIMENS.4
       length_2_measuring_tool:
         status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 2, component: measuring_tool}
-        note: "Share slot ordering across type/value/tool; agree type correspondence and units. More than two lengths needs a diagnostic and selection policy."
+        note: E-SET-CATCH-SPECIMENS.4
       weight_processing_type:
         status: pending
         rule: weight_component
         inputs:
           measures: {sheet: ll_observation.weightMeasure, fields: [topiaId, weight, weightMeasureType, weightMeasureMethod], within: ll_observation.catch}
         parameters: {component: weight_processing_type}
-        note: "Agree individual identity and multiple-weight selection; keep processing, value and method from the same measurement."
+        note: E-SET-CATCH-SPECIMENS.5
       weight_value_kg:
         status: pending
         rule: weight_component
         inputs:
           measures: {sheet: ll_observation.weightMeasure, fields: [topiaId, weight, weightMeasureType, weightMeasureMethod], within: ll_observation.catch}
         parameters: {component: weight_value_kg}
-        note: "Agree individual identity and multiple-weight selection; keep processing, value and method from the same measurement."
+        note: E-SET-CATCH-SPECIMENS.5
       weight_estimation_method:
         status: pending
         rule: weight_component
         inputs:
           measures: {sheet: ll_observation.weightMeasure, fields: [topiaId, weight, weightMeasureType, weightMeasureMethod], within: ll_observation.catch}
         parameters: {component: weight_estimation_method}
-        note: "Agree individual identity and multiple-weight selection; keep processing, value and method from the same measurement."
+        note: E-SET-CATCH-SPECIMENS.5
       sex:
         status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: sex}
         parameters: {target: refs_biology.sex}
-        note: "Review the initial sex correspondences; Not available remains unresolved."
+        note: E-SET-CATCH-SPECIMENS.6
       maturity_scale:
         status: pending
         rule: maturity
         inputs:
           animal: {fields: [maturityStatus, species, sex]}
         parameters: {component: maturity_scale}
-        note: "Establish source scale and biological equivalences; numeric equality is insufficient."
+        note: E-SET-CATCH-SPECIMENS.7
       maturity_stage:
         status: pending
         rule: maturity
         inputs:
           animal: {fields: [maturityStatus, species, sex]}
         parameters: {component: maturity_stage}
-        note: "Establish source scale and biological equivalences; numeric equality is insufficient."
+        note: E-SET-CATCH-SPECIMENS.7
       sample_collected_type:
         status: pending
         rule: unresolved
         inputs:
           samples: {field: sampleReferences}
-        note: "Free-text sample references do not establish material, preservation or destination; no parser is agreed."
+        note: E-SET-CATCH-SPECIMENS.8
       sample_collected_preservation_method:
         status: pending
         rule: unresolved
         inputs:
           samples: {field: sampleReferences}
-        note: "Free-text sample references do not establish material, preservation or destination; no parser is agreed."
+        note: E-SET-CATCH-SPECIMENS.8
       sample_collected_destination:
         status: pending
         rule: unresolved
         inputs:
           samples: {field: sampleReferences}
-        note: "Free-text sample references do not establish material, preservation or destination; no parser is agreed."
+        note: E-SET-CATCH-SPECIMENS.8
       depredation_details_depredation_source:
         status: pending
         rule: predator_class
         inputs:
           predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
         parameters: {target: refs_biology.depredation_sources}
-        note: "Several predators can occur; classification/combination/priority rules are not agreed."
+        note: E-SET-CATCH-SPECIMENS.9
       depredation_details_observed_predator:
         status: pending
         rule: predator_species
         inputs:
           predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
         parameters: {target: refs_biology.predator_species}
-        note: "A single target field cannot silently select one of several predators."
+        note: E-SET-CATCH-SPECIMENS.10
   E-SET-CATCH-SPECIMENS-SSI:
     rows:
       status: pending
       rule: ssi_rows
       inputs:
         records: {sheet: ll_observation.catch, within: ll_common.trip}
-      note: "Use the same specimen population and identities; eligibility and unmeasured parent rows remain open."
+      note: E-SET-CATCH-SPECIMENS-SSI.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -1121,41 +1017,41 @@ sheets:
         inputs:
           value: {field: catchHealthStatus}
         parameters: {target: refs_biology.individual_conditions}
-        note: "Correspondence is pending; preserve each observed state independently and do not infer release."
+        note: E-SET-CATCH-SPECIMENS-SSI.2
       condition_at_release:
         status: pending
         rule: health_condition
         inputs:
           value: {field: discardHealthStatus}
         parameters: {target: refs_biology.individual_conditions}
-        note: "Correspondence is pending; preserve each observed state independently and do not infer release."
+        note: E-SET-CATCH-SPECIMENS-SSI.2
       gear_interaction:
         status: pending
         rule: gear_interaction
         inputs:
           value: {field: hookPosition}
-        note: "Target model currently has no reference binding; agree vocabulary and correspondence before use."
+        note: E-SET-CATCH-SPECIMENS-SSI.3
       hook_type:
         status: pending
         rule: hook_type_size
         inputs:
           branchline_id: {field: branchline}
         parameters: {target: refs_fishery.hook_and_terminal_devices, branchline_fields: [hookType, hookSize]}
-        note: "Use the linked individual's hook; never assume the first set composition."
+        note: E-SET-CATCH-SPECIMENS-SSI.4
       bait_condition:
         status: pending
         rule: bait_condition
         inputs:
           branchline_id: {field: branchline}
         parameters: {target: refs_biology.bait_conditions, branchline_fields: [baitSettingStatus, baitHaulingStatus]}
-        note: "Agree the relevant observation time and condition correspondence."
+        note: E-SET-CATCH-SPECIMENS-SSI.5
       bait_type:
         status: pending
         rule: bait_type
         inputs:
           branchline_id: {field: branchline}
         parameters: {target: refs_biology.bait_types, branchline_fields: [baitType]}
-        note: "Explicit individual-bait correspondence is pending."
+        note: E-SET-CATCH-SPECIMENS-SSI.6
       leader_material:
         status: pending
         rule: specimen_leader
@@ -1163,7 +1059,7 @@ sheets:
           branchline_id: {field: branchline}
           compositions: {sheet: ll_observation.branchlinesComposition, field: tracelineType, within: ll_observation.fishingSet}
         parameters: {target: refs_fishery.line_material_types, branchline_fields: [tracelineType], allow_set_fallback: false}
-        note: "IRD must approve set-to-individual fallback. Distinct materials are ambiguous; repeated equal materials alone are not ambiguity."
+        note: E-SET-CATCH-SPECIMENS-SSI.7
       leader_diameter_mm: {status: unavailable}
       dehooker_device: {status: unavailable}
       light_attached: {status: unavailable}
@@ -1175,28 +1071,28 @@ sheets:
         rule: photo_reference
         inputs:
           value: {field: photoReferences}
-        note: "Agree the photo-reference format and handling of several references."
+        note: E-SET-CATCH-SPECIMENS-SSI.8
       depredation_details_depredation_source:
         status: pending
         rule: predator_class
         inputs:
           predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
         parameters: {target: refs_biology.depredation_sources}
-        note: "Several predators can occur; classification/combination/priority rules are not agreed."
+        note: E-SET-CATCH-SPECIMENS-SSI.9
       depredation_details_observed_predator:
         status: pending
         rule: predator_species
         inputs:
           predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
         parameters: {target: refs_biology.predator_species}
-        note: "A single target field cannot silently select one of several predators."
+        note: E-SET-CATCH-SPECIMENS-SSI.10
   E-SET-TAG-DETAILS:
     rows:
       status: pending
       rule: tag_rows
       inputs:
         records: {sheet: ll_observation.catch, within: ll_common.trip}
-      note: "Only verified tag information attached to the same exported specimen; no ID-only placeholder."
+      note: E-SET-TAG-DETAILS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -1221,25 +1117,25 @@ sheets:
         rule: unresolved
         inputs:
           tag: {field: tagNumber}
-        note: "A tag number alone does not establish this event or tag type."
+        note: E-SET-TAG-DETAILS.2
       recovery:
         status: pending
         rule: unresolved
         inputs:
           tag: {field: tagNumber}
-        note: "A tag number alone does not establish this event or tag type."
+        note: E-SET-TAG-DETAILS.2
       type:
         status: pending
         rule: unresolved
         inputs:
           tag: {field: tagNumber}
-        note: "A tag number alone does not establish this event or tag type."
+        note: E-SET-TAG-DETAILS.2
       tag_id_1:
         status: pending
         rule: tag_identifier
         inputs:
           value: {field: tagNumber}
-        note: "Confirm this is a tag identifier; it does not establish tag type, deployment or recovery."
+        note: E-SET-TAG-DETAILS.3
       tag_id_2: {status: unavailable}
       finder_name: {status: unavailable}
       finder_contact_details: {status: unavailable}
