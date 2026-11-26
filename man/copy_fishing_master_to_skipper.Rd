@@ -4,10 +4,12 @@
 \alias{copy_fishing_master_to_skipper}
 \title{Copy the fishing master details to the skipper fields}
 \usage{
-copy_fishing_master_to_skipper(export_result)
+copy_fishing_master_to_skipper(export_result, export_context)
 }
 \arguments{
 \item{export_result}{Export result with any first-pass V-INFO rows.}
+
+\item{export_context}{Prepared export context.}
 }
 \value{
 The export result with the skipper name and nationality filled in.

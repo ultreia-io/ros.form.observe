@@ -12,14 +12,13 @@ finalize_ros_trip(export_result, export_context)
 \item{export_context}{Prepared context from \code{\link[=prepare_export]{prepare_export()}}.}
 }
 \value{
-The export result with the IOTC observer and vessel IDs filled in
-or unresolved diagnostics. The trip ID remains provisional.
+The result with finalized ROS fields and any unresolved diagnostics.
 }
 \description{
 Finalize the ROS fields for one trip
 }
 \details{
 \code{\link[=export_ros_trip]{export_ros_trip()}} supplies this function to the export engine.
-The finalizer also copies the fishing master's name and nationality to the skipper.
-For longline trips, it fills departure and return countries from the resolved ports.
+Rules run in the order stored in the export context. The last rule builds
+the ROS trip ID and updates the keys that carry it throughout the form.
 }

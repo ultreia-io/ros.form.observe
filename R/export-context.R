@@ -4,7 +4,7 @@
 #' @param export_settings Export settings from [export_settings()].
 #' @return An S3 `export_context` containing the settings, paths, both form
 #'   models, the mapping definition, the export configuration and the shared
-#'   and gear-specific rules.
+#'   and gear-specific rules, plus the finalization rules in execution order.
 #' @details Run [prepare_export_inputs()] first. Use [prepare_export_references()]
 #'   to add the catalogue data, lookup indexes and prepared mapping.
 #' @export
@@ -22,7 +22,8 @@ load_export_context <- function(export_settings) {
     ros_form_model = form.model::read_form_model(inputs$ros_form_path),
     mapping_definition = form.references::read_mapping_configuration(inputs$mapping_path),
     export_configuration = form.tools::read_form_export(inputs$export_configuration_path),
-    export_rules = export_rules
+    export_rules = export_rules,
+    finalization_rules = get_finalization_rules()
   ), class = "export_context")
 }
 

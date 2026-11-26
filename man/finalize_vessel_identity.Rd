@@ -4,12 +4,12 @@
 \alias{finalize_vessel_identity}
 \title{Resolve a missing IOTC vessel number from IMO or IRCS}
 \usage{
-finalize_vessel_identity(export_result, ros_references)
+finalize_vessel_identity(export_result, export_context)
 }
 \arguments{
 \item{export_result}{Export result with any first-pass vessel information.}
 
-\item{ros_references}{Prepared ROS reference lookups.}
+\item{export_context}{Context containing the ROS vessel lookups.}
 }
 \value{
 The export result with the recovered IOTC number or a diagnostic.
