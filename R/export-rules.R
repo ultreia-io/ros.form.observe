@@ -137,3 +137,70 @@ find_observe_vessel <- function(vessel_id, observe_references) {
   rows <- form.references::reference_match_rows(vessels, vessel_id)[[1L]]
   if (length(rows) == 1L) vessels$data[rows, , drop = FALSE] else NULL
 }
+
+#' Resolve the ROS port code for an ObServe harbour
+#' @param inputs ObServe harbour identifier supplied as `value`.
+#' @param context Rule context containing harbour and ROS port references.
+#' @param parameters Arguments supplied by the export engine.
+#' @return A ROS port code, an omitted result, or an unresolved diagnostic.
+#' @keywords internal
+resolve_harbour_port <- function(inputs, context, parameters) {
+  resources <- context$resources
+  harbour <- find_observe_harbour(inputs$value, resources$observe_references)
+  locode <- harbour$locode
+  if (is.null(locode) || is.na(locode) || !nzchar(trimws(locode))) return(list(status = "omitted"))
+  locode <- toupper(trimws(locode))
+  candidates <- character()
+  if (grepl("^[A-Z]{2}[A-Z0-9]{3}$", locode)) {
+    countries <- resources$ros_references[["code_lists/refs_admin.countries/code"]]$data
+    country_codes <- countries$code[countries$code_iso2 %in% substr(locode, 1L, 2L)]
+    candidates <- paste0(country_codes, substr(locode, 3L, 5L), recycle0 = TRUE)
+  }
+  ports <- resources$ros_references[["code_lists/refs_admin.ports/code"]]
+  rows <- unique(unlist(form.references::reference_match_rows(ports, candidates), use.names = FALSE))
+  if (length(rows) == 1L) return(ports$data$code[[rows]])
+
+  mapping <- resources$mapping_references
+  if (!is.null(mapping$alternatives[["refs_admin.ports"]])) {
+    mapped <- form.references::map_reference_values(mapping, "refs_admin.ports", inputs$value)
+    if (identical(mapped$status, "resolved")) return(mapped$target_value)
+  }
+  list(status = "unresolved", message = "Could not resolve one ROS port for the ObServe harbour.",
+    details = list(locode = locode, candidates = candidates))
+}
+
+#' Read a coordinate from the recorded ObServe harbour
+#' @param inputs ObServe harbour identifier supplied as `value`.
+#' @param context Rule context containing the ObServe harbour lookup.
+#' @param parameters Coordinate column to copy.
+#' @return The recorded numeric coordinate or an omitted result.
+#' @keywords internal
+read_harbour_coordinate <- function(inputs, context, parameters) {
+  harbour <- find_observe_harbour(inputs$value, context$resources$observe_references)
+  value <- harbour[[parameters$property]]
+  if (is.null(value) || is.na(value) || !nzchar(trimws(value))) return(list(status = "omitted"))
+  as.numeric(value)
+}
+
+#' Find an ObServe harbour by its technical identifier
+#' @param harbour_id Technical identifier recorded on the trip.
+#' @param observe_references Prepared ObServe reference lookups.
+#' @return One harbour record or `NULL` when the lookup cannot resolve it.
+#' @keywords internal
+find_observe_harbour <- function(harbour_id, observe_references) {
+  harbours <- observe_references[["code_lists/common.harbour/topiaid"]]
+  rows <- form.references::reference_match_rows(harbours, harbour_id)[[1L]]
+  if (length(rows) == 1L) harbours$data[rows, , drop = FALSE] else NULL
+}
+
+#' Combine a recorded trip date with a reporting time
+#' @param inputs ObServe trip date supplied as `value`.
+#' @param context Arguments supplied by the export engine.
+#' @param parameters Reporting time and timezone.
+#' @return A date-time in the specified timezone or an omitted result.
+#' @keywords internal
+combine_trip_date_and_time <- function(inputs, context, parameters) {
+  date <- inputs$value
+  if (is.na(date)) return(list(status = "omitted"))
+  as.POSIXct(paste(date, parameters$time), format = "%Y-%m-%d %H:%M", tz = parameters$timezone)
+}

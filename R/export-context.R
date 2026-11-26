@@ -86,6 +86,9 @@ get_shared_export_rules <- function() {
     identity_from_cache = read_cached_identity,
     person_full_name = read_observe_person_name,
     personnel_fishing_master_nationality = resolve_fishing_master_nationality,
-    vessel_identity = read_vessel_identity
+    vessel_identity = read_vessel_identity,
+    harbour_port = resolve_harbour_port,
+    harbour_coordinate = read_harbour_coordinate,
+    date_at_time = combine_trip_date_and_time
   )
 }
