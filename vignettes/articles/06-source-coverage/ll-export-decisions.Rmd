@@ -111,6 +111,28 @@ master's nationality. The final pass copies the code to the skipper's nationalit
 
 ## V-TRIP
 
+### V-TRIP.1 — Country
+
+In the final pass, take each country code from the resolved ROS port. Leave the country blank when
+the corresponding port is unresolved.
+
+### V-TRIP.2 — Port
+
+For departure and return, read the linked ObServe harbour LOCODE. Replace its two-letter country
+prefix with the matching ROS country code and look up the resulting port code. For example,
+`REREU` becomes `REUREU`. The port correspondence maps ObServe `REPD2` (Pointe des Galets) to
+ROS `REUPDG`.
+
+### V-TRIP.3 — Coordinates
+
+Copy the latitude and longitude from each linked ObServe harbour. These coordinates describe the
+recorded harbour. An at-sea position needs its own observation.
+
+### V-TRIP.4 — Date and time
+
+Use the ObServe trip start date at `00:00 UTC` for departure and the trip end date at `23:59 UTC`
+for return. Both times are reporting conventions for the date-only source.
+
 ## V-ATTRIBUTES
 
 ## G-GENERAL

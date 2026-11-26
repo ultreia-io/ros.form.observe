@@ -202,11 +202,9 @@ IRD must approve any fallback. Distinct materials are ambiguous; repeated equal 
 
 ### A catalogue-only calculation: ports
 
-`harbour_port` uses the source harbour's `locode` to derive candidates in the ROS port catalogue.
-
-ROS ports have no `locode` field. Canonical country prefixes and competing port codes remain to be agreed.
-
-This stays an exporter callback. The catalogue mapping file contains no port conversion or global FRA-to-REU alias.
+`harbour_port` converts the source harbour's `locode` using the ROS country prefix and looks up the
+resulting code in the Ports list. An explicit harbour correspondence can resolve a port when that
+conversion falls short. The final pass reads the country from the resolved port.
 
 <details>
 <summary>Shared identity and callback notes</summary>
@@ -254,9 +252,8 @@ rules:
   vessel_identity: "Resolve common.vessel by topiaid and copy the requested ObServe vessel field."
   identification_flag_or_chartering_state: "Map common.vessel.flagcountry through the ROS country mapping."
   personnel_fishing_master_nationality: "Map the ObServe captain's country to a ROS country code."
-  harbour_country: "Read common.harbour.country and map it; resolve the France/Reunion reporting question without a global alias."
-  harbour_port: "Read common.harbour.locode; derive candidates using its country prefix and port suffix; require one canonical ROS port."
-  harbour_coordinate: "Read the requested common.harbour coordinate only after agreeing that it represents the vessel endpoint."
+  harbour_port: "Resolve the harbour LOCODE using the ROS country prefix and the port correspondence."
+  harbour_coordinate: "Copy the requested coordinate from the ObServe harbour."
   date_at_time: "Combine the recorded vessel date with the declared reporting time and explicit timezone; retain convention provenance."
   timestamp: "Interpret the source timestamp using an agreed timezone convention, preserving the recorded instant."
   observed_trip_summary_number_fishing_sets_conducted: "Count distinct FishingSet topiaIds whose parent activity resolves to vesselActivity code FO within this trip."

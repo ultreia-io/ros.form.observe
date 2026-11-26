@@ -58,8 +58,5 @@ These are candidate correspondences to verify against the selected ROS fields an
 
 ### Port conversion
 
-Port conversion belongs to an export business rule, not the catalogue-mapping file.
-
-The rule uses `common.harbour.locode` to determine a ROS port code.
-
-The result is resolved through the existing `refs_admin.ports` lookup on `code`.
+The export rule converts `common.harbour.locode` using the ROS country prefix and looks up the result
+in `refs_admin.ports`. Use the port correspondence file when a harbour needs an explicit mapping.
