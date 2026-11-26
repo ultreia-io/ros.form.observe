@@ -139,6 +139,40 @@ for return. Both times are reporting conventions for the date-only source.
 
 ## V-ATTRIBUTES
 
+### V-ATTRIBUTES.1 — One row per trip
+
+Write one row for each exported trip. Reuse the trip ID from O-INFO, even when every vessel
+attribute is blank.
+
+### V-ATTRIBUTES.2 — Gross tonnage
+
+Read `common.vessel.grossTonnage` for the vessel linked to the trip. Round it to the nearest
+whole number for the ROS integer field.
+
+### V-ATTRIBUTES.3 — Length overall
+
+Copy `common.vessel.length` in metres, preserving decimals.
+
+### V-ATTRIBUTES.4 — Hull material
+
+Map the vessel's `hullMaterial` through the ObServe hull-material catalogue and the existing
+ROS correspondence.
+
+### V-ATTRIBUTES.5 — Main engine make
+
+Use the label of the `common.enginemake` record linked by the vessel's `engineMake` field.
+The ObServe reference snapshot includes this table.
+
+### V-ATTRIBUTES.6 — Main engine power
+
+Use the recorded `powerKW` when available. Otherwise, convert `powerCv` at 0.73549875 kW per CV
+and round to the nearest whole kilowatt. Write `kW` when the power value is present.
+
+### V-ATTRIBUTES.7 — Other vessel attributes
+
+Leave the remaining fields blank. Vessel enrichment from the Record of Authorised Vessels
+belongs to the ROS database consolidation.
+
 ## G-GENERAL
 
 ## G-CONFIG-BRANCHLINES

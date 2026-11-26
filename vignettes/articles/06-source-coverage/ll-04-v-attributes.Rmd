@@ -12,23 +12,16 @@ vignette: >
 
 Vessel dimensions, machinery, preservation, storage, electronics and waste management.
 
-ROS LL **4.2.0**: **41 fields**, including **1 mandatory fields**.
-
-Agreed scope: leave the 40 optional fields empty; whether to export a trip-ID-only row remains open.
+ROS LL **4.2.0** has **41 fields**. The trip ID is the only mandatory field.
 
 Use [the sheet index](ll-sheet-reviews.html) and [export design](../export-design.html) for context.
 
 ## Agreed export scope
 
-Leave all 40 optional fields empty.
+Write one row per trip. Use the ObServe vessel record to fill gross tonnage, length overall,
+hull material, main engine make and main engine power in kW. Leave the other fields blank.
 
-Whether to create a V-ATTRIBUTES row containing only `observed_trip_id` remains an open question.
-
-Optional vessel details in ObServe may be outdated. Consolidate the ROS database from RAV separately.
-
-RAV was identified during the review as the official vessel source to use for this information.
-
-Its field coverage and access will be assessed separately when ROS database consolidation is considered.
+See [the export decisions](ll-export-decisions.html#v-attributes) for the sources and conversions.
 
 ## Database destination and import obligation
 
@@ -42,7 +35,7 @@ Its field coverage and access will be assessed separately when ROS database cons
 
 **M** means `mandatory: true`; **O** means `mandatory` is omitted and defaults to false.
 
-The model marks `observed_trip_id` as mandatory. Whether a V-ATTRIBUTES row is required remains to be checked.
+The model marks `observed_trip_id` as mandatory.
 
 | ROS field          | Required | Type   | ROS reference / fixed values |
 | ------------------ | -------- | ------ | ---------------------------- |
@@ -98,13 +91,10 @@ The model marks `observed_trip_id` as mandatory. Whether a V-ATTRIBUTES row is r
 
 Parent: **O-INFO**, linked through `observed_trip_id`.
 
-## ObServe source candidates retained for the audit
+## ObServe source
 
-These candidates are retained as audit evidence; they are outside the agreed export scope.
-
-* Vessel references provide tonnage, length, hull material, engine make, power and capacity candidates.
-* Country-independent hull material lookup is supported by the source homeId and the ROS catalogue.
-* Equipment flags were identified as requiring further evidence during the initial audit.
+`common.vessel` provides the exported attributes. Hull material and engine make use their
+linked catalogue entries.
 
 ## Philippe’s existing export
 
@@ -112,21 +102,9 @@ These candidates are retained as audit evidence; they are outside the agreed exp
 * Second-engine, preservation, storage, autonomy and waste fields are returned as NULL.
 * Engine power uses powerCv with a fixed HP unit; the target unit enum is kW, hp or bhp.
 
-## Open question: row presence and trip ID
-
-Should the export create a row containing only `observed_trip_id`, or leave V-ATTRIBUTES without data rows?
-
-Check the export and subsequent ROS import requirements before deciding whether a linked row is necessary.
-
-Apply the shared [row-presence review](../09-database-import/index.html#sheet-row-presence) to this sheet.
-
-Both options remain open.
-
 ## Deferred ROS database consolidation
 
 Consolidate vessel attributes in the ROS database from RAV separately from the ObServe workbook export.
-
-Further ObServe mapping investigation for this sheet is outside the agreed scope.
 
 Future consolidation will require a review of RAV field coverage, units, freshness and vessel matching.
 
@@ -142,32 +120,10 @@ Source field candidates use ObServe 10.0 and the current four-sheet intermediate
 
 See the [reference correspondence inventory](../04-references-code-lists/ll-reference-correspondences.html) for catalogue issues.
 
-## Working analysis: exportable data without assumptions
-
-This is a proposed scope based on recorded facts and justified conversions. Existing decisions above still apply.
-
-The live-data check below measures this selection. Missing required values and reporting rules remain unresolved.
-
-### What can be populated
-
-The agreed scope remains to leave all 40 optional vessel attributes empty in the ObServe export.
-
-If a row is required by the eventual import policy, its only populated field would be the shared trip ID.
-
-### What stays unresolved
-
-* Keep RAV consolidation separate; do not restore potentially stale ObServe attributes or legacy equipment constants.
-* Resolve the reporting requirement for an empty sheet versus an ID-only row with Emmanuel.
-
-### Complete-row assessment
-
-The database imposes no separate attributes row. Either form choice still needs the reporting-policy decision.
-
 ## Live-data check: 2025 selection
 
 [Measured scope and evidence](ll-live-data-coverage.html): 67 trips, 461 sets and 8,703 catch rows.
 
 The scope includes 17 observer-monitored trips and 50 self-reporting trips. These are different collection methods.
 
-* The agreed RAV scope is unchanged; optional vessel attributes were not profiled for export.
-* The decision about an empty sheet or an ID-only row remains open.
+This earlier check did not profile optional vessel attributes.
