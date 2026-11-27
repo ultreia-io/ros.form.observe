@@ -215,56 +215,133 @@ section. Leave storage blank because no storage method is recorded for the compo
 
 ### G-CONFIG-MITIGATION-DEVICES.1 — Row presence
 
-Leave the sheet empty until there is enough information for a complete tori-line row.
+Leave the sheet without data rows. A row with only the trip ID would leave five mandatory
+tori-line details blank.
 
 ### G-CONFIG-MITIGATION-DEVICES.2 — Configuration details
 
-Sheet has no data rows in the agreed scope. Configuration measurements are unsupported.
+ObServe mitigation code `08` records tori-line use on a set. The required line length, streamer
+type, maximum streamer length, streamer count and attachment height need separate observations.
 
 ## E-SET
 
+Use the ObServe fishing set's `number` for `set_id` in the first pass. Pad it to four digits
+with leading zeroes, for example `0007`. Child sheets follow the ObServe parent links to the
+same fishing set and use the same formatted number. The source links still use `topiaId`.
+
 ### E-SET.1 — Setting timestamps
 
-Confirm the stored timezone and serialization convention.
+ObServe stores `settingStartTimeStamp` and `settingEndTimeStamp` without a time zone.
+
+For the ROS export, assume both setting times are UTC. Keep the recorded date and time as entered.
 
 ### E-SET.2 — Line-setter speed
 
-Confirm stored knots and reporting when the shooter is unused. No artificial zero.
+Convert recorded ObServe `shooterSpeed` from knots to metres per second by multiplying by
+`1852 / 3600`. Leave missing speeds blank.
+
+ROS currently requires this field. Ask IOTC how to report sets where the shooter was unused
+or its speed was unrecorded.
 
 ### E-SET.3 — Mainline material
 
-Review the initial material correspondences and agree how to handle Polyvinyl.
+Map ObServe `lineType` using the existing ROS line-material correspondence. For example, `MON`
+maps to `NL` (monofilament nylon).
 
-### E-SET.4 — Branchline clip-on time
+Leave Polyvinyl (`PV`) blank and report the source value for review. ObServe uses `CREM` as its
+home ID, and ROS distinguishes monofilament Cremona (`CR`) from multifilament Cremona (`MC`).
+Confirm which material the ObServe entry represents before adding a correspondence.
 
-Source is labelled seconds. Confirm equivalence to branchline clip-on time.
+### E-SET.4 — Mainline length
 
-### E-SET.5 — Total floats
+ObServe records `totalLineLength` on logbook sets. The observation sets used by this
+export have no recorded mainline length. Leave the value and unit blank until an
+estimation method is agreed.
 
-No agreed line-layout rule. Do not automatically subtract one from baskets.
+### E-SET.5 — Branchline clip-on time
 
-### E-SET.6 — Floatline lengths
+Copy the recorded ObServe `timeBetweenHooks` value in seconds into the ROS branchline clip-on
+time field. Leave the field blank when the source value is missing.
 
-Highest-proportion selection needs CTOI approval. Define duplicate-length aggregation, ties and
-excess-value diagnostics.
+Philippe selected the same field in SQL, then reset it to `NA` in R. His script gives no reason
+for clearing it.
 
-### E-SET.7 — Hooks between floats
+### E-SET.6 — Buoy clip-on time
 
-Confirm basket/float and hook/branchline equivalence.
+ObServe records `timeBetweenHooks` for branchlines. It has no field for the time
+between buoy clips, so leave the buoy clip-on time blank.
 
-### E-SET.8 — Leader material and proportion
+### E-SET.7 — Total floats
 
-Keep one set row. Distinct materials are ambiguous, equal materials need an agreed proportion
-aggregation.
+Philippe calculated the number of floats as `totalBasketsCount - 1`. ROS counts the floats
+deployed during the set and excludes radio and dhan buoys.
 
-### E-SET.9 — Branchline length range
+Confirm with Philippe whether there is exactly one ordinary float between each pair of
+consecutive baskets, whether any ordinary floats are deployed at the ends, and whether a
+radio or dhan buoy ever replaces an ordinary float between baskets. Keep this optional field
+pending until the formula is confirmed.
 
-Confirm source lengths describe complete branchlines in metres. Empty or missing lengths do not
-create extrema.
+### E-SET.8 — Radio and dhan buoys
 
-### E-SET.10 — Target species
+ObServe records `totalSectionsCount` as the number of sections. Deriving the number of radio
+or dhan buoys would require confirming how many of those buoys mark the boundaries between
+sections and each end of the line. Leave this optional field blank until that relationship
+is confirmed.
 
-IRD must confirm trip targets apply to every set. Ordering and more than four species remain open.
+### E-SET.9 — Floatline lengths
+
+For each set, sum the ObServe `floatlinesComposition` proportions for equal lengths.
+Write up to three distinct lengths in metres, starting with the highest total proportion.
+When proportions are equal, put the shorter length first. Leave unused slots blank.
+
+When more than three lengths were recorded, report the omitted lengths and their proportions
+in one warning for the set. If no lengths were recorded, the mandatory first slot remains
+blank and produces a missing-value diagnostic.
+
+### E-SET.10 — Hooks between floats
+
+Copy ObServe `branchlinesPerBasketCount` directly, as Philippe did. IOTC defines hooks
+between floats as the number of hooks per basket, equivalent to the number of branchlines
+in that interval.
+
+### E-SET.11 — Distance between branchlines
+
+ObServe records `lengthBetweenBranchlines` on logbook sets. The observation sets have
+no recorded spacing. Leave the distance blank until an estimate based on the measured
+clip-on time and line-setter speed is agreed.
+
+### E-SET.12 — Shark lines set
+
+ROS requires an indication of whether shark lines were set. ObServe 10.0 has no dedicated
+field for this. Philippe set `FALSE` for every set in SQL.
+
+Use the ROS Logical Responses code `NAV` (Not available) for `shark_lines_set` because
+shark-line use is unrecorded in ObServe. Leave the optional `shark_lines_number` blank.
+
+### E-SET.13 — Leader material and proportion
+
+For each set, map ObServe `branchlinesComposition.tracelineType` to the ROS line-material
+code and sum the recorded proportions for each ROS material. When one material is found,
+write its code and summed percentage.
+
+When a set has mixed materials, report the percentage for each material in one diagnostic
+and leave both fields blank. Report unmapped materials for review before filling either field.
+
+### E-SET.14 — Branchline length range
+
+For each set, take the minimum and maximum of the positive, finite values recorded in
+ObServe `branchlinesComposition.length`, which measures the full branchline in metres.
+When no usable length is available, leave both fields blank and report the required values
+as missing.
+
+### E-SET.15 — Target species
+
+ObServe records target species for the trip in `ll_common.trip_species` and has no target
+species field on a fishing set. Use the trip's species list for every set in that trip.
+
+Map the recorded species to ROS FAO codes, remove duplicates and write up to four codes in
+alphabetical order. Leave unused slots blank. Report unmapped species and codes beyond the
+four slots in one diagnostic per set.
 
 ## E-SET-LIGHTS
 
