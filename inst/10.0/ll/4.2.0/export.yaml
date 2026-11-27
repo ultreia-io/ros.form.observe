@@ -241,26 +241,21 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       special_equipment_or_machinery_line_setter_shooter:
-        status: pending
         rule: trip_equipment
         inputs:
-          sets: {sheet: ll_observation.fishingSet, field: shooterUsed, within: ll_common.trip}
-          equipment: {sheet: ll_common.gearUseFeatures, fields: [gear, usedInTrip], within: ll_common.trip}
-        parameters: {equipment: line_setter}
+          used: {sheet: ll_observation.fishingSet, field: shooterUsed, within: ll_common.trip}
+          mitigation_types: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_common.trip}
+        parameters: {code: "13"}
         note: G-GENERAL.1
       special_equipment_or_machinery_line_hauler:
-        status: pending
-        rule: trip_equipment
-        inputs:
-          equipment: {sheet: ll_common.gearUseFeatures, fields: [gear, usedInTrip], within: ll_common.trip}
-        parameters: {equipment: line_hauler}
+        rule: constant
+        parameters: {value: NAV}
         note: G-GENERAL.2
       special_equipment_or_machinery_bait_casting_machine:
-        status: pending
         rule: trip_equipment
         inputs:
-          equipment: {sheet: ll_common.gearUseFeatures, fields: [gear, usedInTrip], within: ll_common.trip}
-        parameters: {equipment: bait_casting_machine}
+          mitigation_types: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_common.trip}
+        parameters: {code: "14"}
         note: G-GENERAL.3
   G-CONFIG-BRANCHLINES:
     rows:
