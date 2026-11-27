@@ -259,17 +259,17 @@ sheets:
         note: G-GENERAL.3
   G-CONFIG-BRANCHLINES:
     rows:
-      rule: configurations
+      rule: each_related_row
       inputs:
         records: {sheet: ll_observation.branchlinesComposition, within: ll_common.trip}
+      note: G-CONFIG-BRANCHLINES.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
       branchline_configurations_configuration_id:
-        rule: identity
+        rule: copy
         inputs:
           value: {field: topiaId}
-        parameters: {key: configuration}
       branchline_configurations_section_id: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
       branchline_configurations_material_type: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
       branchline_configurations_length_m: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
