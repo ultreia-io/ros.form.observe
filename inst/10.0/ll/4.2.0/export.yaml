@@ -472,12 +472,7 @@ sheets:
           baskets: {field: totalBasketsCount}
         note: E-SET-LIGHTS.4
   E-SET-MITIGATION-MEASURES:
-    rows:
-      status: pending
-      rule: pending_rows
-      inputs:
-        records: {sheet: ll_observation.fishingSet, within: ll_common.trip}
-      note: E-SET-MITIGATION-MEASURES.1
+    rows: {status: omitted, note: E-SET-MITIGATION-MEASURES.1}
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -486,79 +481,60 @@ sheets:
         inputs:
           source_id: {field: topiaId}
       number_tori_lines_deployed:
-        status: pending
-        rule: unresolved
-        inputs:
-          measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
+        rule: constant
+        parameters: {value: 0}
         note: E-SET-MITIGATION-MEASURES.2
-      minimum_deck_lighting_used: {status: unavailable}
-      branchline_weighted:
-        status: pending
-        rule: unresolved
-        inputs:
-          weighting: {fields: [weightedSnap, weightedSwivel]}
-          measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
+      minimum_deck_lighting_used:
+        rule: constant
+        parameters: {value: NAV}
         note: E-SET-MITIGATION-MEASURES.3
-      average_sinker_weight_g:
-        status: pending
-        rule: unresolved
+      branchline_weighted:
         inputs:
-          components: {fields: [snapWeight, swivelWeight]}
+          weighted_snap: {field: weightedSnap}
+          weighted_swivel: {field: weightedSwivel}
         note: E-SET-MITIGATION-MEASURES.4
-      percent_branchline_weighted:
-        status: pending
-        rule: unresolved
+      average_sinker_weight_g:
         inputs:
-          weighting: {fields: [weightedSnap, weightedSwivel]}
+          components: {fields: [weightedSnap, weightedSwivel, snapWeight, swivelWeight]}
         note: E-SET-MITIGATION-MEASURES.5
-      hook_sinker_distance_cm: {status: unavailable}
+      percent_branchline_weighted: {note: E-SET-MITIGATION-MEASURES.6}
+      hook_sinker_distance_cm: {status: unavailable, note: E-SET-MITIGATION-MEASURES.7}
       hook_pods:
-        status: pending
-        rule: unresolved
-        inputs:
-          measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        note: E-SET-MITIGATION-MEASURES.6
+        rule: constant
+        parameters: {value: NAV}
+        note: E-SET-MITIGATION-MEASURES.8
       branchline_details_configuration_number:
-        status: pending
-        rule: configuration_link
         inputs:
           configurations: {sheet: ll_observation.branchlinesComposition, field: topiaId, within: ll_observation.fishingSet}
-        note: E-SET-MITIGATION-MEASURES.7
+        note: E-SET-MITIGATION-MEASURES.9
       branchline_details_num_branchlines_set:
-        status: pending
-        rule: unresolved
         inputs:
           hooks: {field: totalHooksCount}
-          configurations: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, proportion], within: ll_observation.fishingSet}
-        note: E-SET-MITIGATION-MEASURES.8
+        note: E-SET-MITIGATION-MEASURES.10
       other_mitigation_measures_used_measure_1:
-        status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        parameters: {slot: 1, target: refs_fishery.mitigation_devices}
-        note: E-SET-MITIGATION-MEASURES.9
+        parameters: {slot: 1}
+        note: E-SET-MITIGATION-MEASURES.11
       other_mitigation_measures_used_measure_2:
-        status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        parameters: {slot: 2, target: refs_fishery.mitigation_devices}
-        note: E-SET-MITIGATION-MEASURES.9
+        parameters: {slot: 2}
+        note: E-SET-MITIGATION-MEASURES.11
       other_mitigation_measures_used_measure_3:
-        status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        parameters: {slot: 3, target: refs_fishery.mitigation_devices}
-        note: E-SET-MITIGATION-MEASURES.9
+        parameters: {slot: 3}
+        note: E-SET-MITIGATION-MEASURES.11
       other_mitigation_measures_used_measure_4:
-        status: pending
         rule: mitigation_slots
         inputs:
           measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
-        parameters: {slot: 4, target: refs_fishery.mitigation_devices}
-        note: E-SET-MITIGATION-MEASURES.9
+        parameters: {slot: 4}
+        note: E-SET-MITIGATION-MEASURES.11
   E-SET-HOOKS:
     rows:
       status: pending
