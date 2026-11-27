@@ -98,3 +98,36 @@ test_that("other mitigation slots map recorded codes and leave unused slots blan
   expect_identical(result$value, "AA")
   expect_identical(result$details$mitigation_ids, "unknown-id")
 })
+
+test_that("hook rows use actual sizes and group only within a set", {
+  references <- list(observe_references = list(
+    "code_lists/ll_common.hooktype/topiaid" = list(data = data.frame(
+      topiaid = c("circle", "round-circle", "j-hook"), code = c("01", "05", "11"))),
+    "code_lists/ll_common.hooksize/topiaid" = list(data = data.frame(
+      topiaid = c("recorded", "unknown", "unsupported"), code = c("16/0", "Unknown", "17/0")))),
+    ros_references = list("code_lists/refs_fishery.hook_and_terminal_devices/code" =
+      list(data = data.frame(code = c("C14", "C16", "J09")))))
+  context <- list(resources = references)
+  hooks <- data.frame(
+    fishingSet = c("set-1", "set-1", "set-1", "set-2", "set-2", "set-3"),
+    topiaId = paste0("hook-", seq_len(6L)),
+    hookType = c("circle", "round-circle", "circle", "circle", "j-hook", "circle"),
+    hookSize = c("recorded", "recorded", "unknown", "recorded", NA, "unsupported"),
+    proportion = c(30L, 40L, 30L, 90L, 10L, 100L)
+  )
+  group_hooks <- get_ll_export_row_rules()$hook_composition_rows
+  selection <- group_hooks(list(records = hooks), context, NULL)
+  expect_identical(unname(selection$groups), list(c(1L, 2L), 4L))
+  expect_identical(selection$status, "warning")
+  expect_identical(selection$details$compositions$reason,
+    c("missing_size", "missing_size", "unsupported_type_size"))
+
+  field_rules <- get_ll_export_field_rules()
+  inputs <- list(hooks = hooks[selection$groups[[1L]], ])
+  expect_identical(field_rules$hooks_and_terminal_devices_type(inputs, context, NULL), "C16")
+  expect_identical(field_rules$hooks_and_terminal_devices_percentage(inputs, context, NULL), 70L)
+
+  empty_selection <- group_hooks(list(records = hooks[3L, ]), context, NULL)
+  expect_length(empty_selection$groups, 0L)
+  expect_identical(empty_selection$status, "warning")
+})
