@@ -300,23 +300,20 @@ sheets:
       other_mitigation_devices_device_5: {status: omitted, note: G-CONFIG-MITIGATION-DEVICES.2}
   E-SET:
     rows:
-      rule: each_set
+      rule: each_related_row
       inputs:
         records: {sheet: ll_observation.fishingSet, within: ll_common.trip}
     fields:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {field: topiaId}
-        parameters: {key: set}
+          number: {field: number}
       start_setting_date_time:
-        status: pending
-        rule: timestamp
+        rule: copy
         inputs:
           value: {field: settingStartTimeStamp}
-        parameters: {timezone: null}
         note: E-SET.1
       start_setting_position_latitude:
         rule: copy
@@ -327,11 +324,9 @@ sheets:
         inputs:
           value: {field: settingStartLongitude}
       end_setting_date_time:
-        status: pending
-        rule: timestamp
+        rule: copy
         inputs:
           value: {field: settingEndTimeStamp}
-        parameters: {timezone: null}
         note: E-SET.1
       end_setting_position_latitude:
         rule: copy
@@ -346,125 +341,104 @@ sheets:
         inputs:
           value: {field: settingVesselSpeed}
       line_setter_speed_ms:
-        status: pending
-        rule: shooter_speed
+        rule: knots_to_metres_per_second
         inputs:
-          speed: {field: shooterSpeed}
-          used: {field: shooterUsed}
+          value: {field: shooterSpeed}
         note: E-SET.2
       mainline_material:
-        status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: lineType}
         parameters: {target: refs_fishery.line_material_types}
         note: E-SET.3
-      mainline_length_value: {status: unavailable}
-      mainline_length_unit: {status: unavailable}
+      mainline_length_value: {status: unavailable, note: E-SET.4}
+      mainline_length_unit: {status: unavailable, note: E-SET.4}
       clip_on_time_branchline:
-        status: pending
         rule: copy
         inputs:
           value: {field: timeBetweenHooks}
-        note: E-SET.4
-      clip_on_time_buoys: {status: unavailable}
+        note: E-SET.5
+      clip_on_time_buoys: {status: unavailable, note: E-SET.6}
       number_total_hooks_set:
         rule: copy
         inputs:
           value: {field: totalHooksCount}
-      number_total_floats_set:
-        status: pending
-        rule: unresolved
-        inputs:
-          baskets: {field: totalBasketsCount}
-        note: E-SET.5
-      number_radio_dhan_buoys_set: {status: unavailable}
+      number_total_floats_set: {status: pending, note: E-SET.7}
+      number_radio_dhan_buoys_set: {status: unavailable, note: E-SET.8}
       floatline_length_1_m:
-        status: pending
         rule: floatline_length
         inputs:
-          compositions: {sheet: ll_observation.floatlinesComposition, fields: [topiaId, length, proportion], within: ll_observation.fishingSet}
+          compositions: {sheet: ll_observation.floatlinesComposition, fields: [length, proportion], within: ll_observation.fishingSet}
         parameters: {slot: 1}
-        note: E-SET.6
+        note: E-SET.9
       floatline_length_2_m:
-        status: pending
         rule: floatline_length
         inputs:
-          compositions: {sheet: ll_observation.floatlinesComposition, fields: [topiaId, length, proportion], within: ll_observation.fishingSet}
+          compositions: {sheet: ll_observation.floatlinesComposition, fields: [length, proportion], within: ll_observation.fishingSet}
         parameters: {slot: 2}
-        note: E-SET.6
+        note: E-SET.9
       floatline_length_3_m:
-        status: pending
         rule: floatline_length
         inputs:
-          compositions: {sheet: ll_observation.floatlinesComposition, fields: [topiaId, length, proportion], within: ll_observation.fishingSet}
+          compositions: {sheet: ll_observation.floatlinesComposition, fields: [length, proportion], within: ll_observation.fishingSet}
         parameters: {slot: 3}
-        note: E-SET.6
+        note: E-SET.9
       number_hooks_between_floats:
-        status: pending
         rule: copy
         inputs:
           value: {field: branchlinesPerBasketCount}
-        note: E-SET.7
-      distance_between_branchlines_m: {status: unavailable}
-      shark_lines_set: {status: unavailable}
-      shark_lines_number: {status: unavailable}
+        note: E-SET.10
+      distance_between_branchlines_m: {status: unavailable, note: E-SET.11}
+      shark_lines_set:
+        rule: constant
+        parameters: {value: NAV}
+        note: E-SET.12
+      shark_lines_number: {status: unavailable, note: E-SET.12}
       leader_material_type:
-        status: pending
-        rule: leader_material
         inputs:
-          compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, tracelineType, proportion], within: ll_observation.fishingSet}
+          compositions: {sheet: ll_observation.branchlinesComposition, fields: [tracelineType, proportion], within: ll_observation.fishingSet}
         parameters: {target: refs_fishery.line_material_types}
-        note: E-SET.8
+        note: E-SET.13
       leader_material_percentage:
-        status: pending
-        rule: leader_percentage
         inputs:
-          compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, tracelineType, proportion], within: ll_observation.fishingSet}
-        parameters: {target: refs_fishery.line_material_types}
-        note: E-SET.8
+          proportions: {sheet: ll_observation.branchlinesComposition, field: proportion, within: ll_observation.fishingSet}
+        note: E-SET.13
       branchline_length_minimum_value:
-        status: pending
         rule: branchline_extreme
         inputs:
-          compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, length], within: ll_observation.fishingSet}
+          lengths: {sheet: ll_observation.branchlinesComposition, field: length, within: ll_observation.fishingSet}
         parameters: {bound: minimum}
-        note: E-SET.9
+        note: E-SET.14
       branchline_length_maximum_value:
-        status: pending
         rule: branchline_extreme
         inputs:
-          compositions: {sheet: ll_observation.branchlinesComposition, fields: [topiaId, length], within: ll_observation.fishingSet}
+          lengths: {sheet: ll_observation.branchlinesComposition, field: length, within: ll_observation.fishingSet}
         parameters: {bound: maximum}
-        note: E-SET.9
+        note: E-SET.14
       target_species_species_1:
-        status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
-        parameters: {target: refs_biology.species, slot: 1}
-        note: E-SET.10
+        parameters: {slot: 1}
+        note: E-SET.15
       target_species_species_2:
-        status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
-        parameters: {target: refs_biology.species, slot: 2}
-        note: E-SET.10
+        parameters: {slot: 2}
+        note: E-SET.15
       target_species_species_3:
-        status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
-        parameters: {target: refs_biology.species, slot: 3}
-        note: E-SET.10
+        parameters: {slot: 3}
+        note: E-SET.15
       target_species_species_4:
-        status: pending
         rule: trip_targets
         inputs:
           targets: {sheet: ll_common.trip_species, field: species, within: ll_common.trip}
-        parameters: {target: refs_biology.species, slot: 4}
-        note: E-SET.10
+        parameters: {slot: 4}
+        note: E-SET.15
   E-SET-LIGHTS:
     rows:
       status: pending
@@ -476,10 +450,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {field: topiaId}
-        parameters: {key: set}
+          number: {field: number}
       type:
         status: pending
         rule: catalogue_mapping
@@ -512,10 +485,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {field: topiaId}
-        parameters: {key: set}
+          number: {field: number}
       number_tori_lines_deployed:
         status: pending
         rule: unresolved
@@ -601,10 +573,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       hooks_and_terminal_devices_type:
         status: pending
         rule: hook_type_size
@@ -635,10 +606,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       bait_condition:
         status: pending
         rule: bait_condition
@@ -669,10 +639,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {field: topiaId}
-        parameters: {key: set}
+          number: {field: number}
       start_hauling_date_time:
         status: pending
         rule: timestamp
@@ -740,10 +709,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       branchline_configuration_id:
         status: pending
         rule: configuration_link
@@ -766,10 +734,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       catch_id:
         rule: identity
         inputs:
@@ -835,10 +802,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       catch_id:
         rule: identity
         inputs:
@@ -991,10 +957,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       catch_id:
         rule: identity
         inputs:
@@ -1092,10 +1057,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: identity
+        rule: format_set_id
         inputs:
-          value: {sheet: ll_observation.fishingSet, field: topiaId}
-        parameters: {key: set}
+          number: {sheet: ll_observation.fishingSet, field: number}
       catch_id:
         rule: identity
         inputs:
