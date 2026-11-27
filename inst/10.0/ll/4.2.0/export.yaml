@@ -537,8 +537,7 @@ sheets:
         note: E-SET-MITIGATION-MEASURES.11
   E-SET-HOOKS:
     rows:
-      status: pending
-      rule: composition_rows
+      rule: hook_composition_rows
       inputs:
         records: {sheet: ll_observation.hooksComposition, within: ll_common.trip}
       note: E-SET-HOOKS.1
@@ -550,24 +549,14 @@ sheets:
         inputs:
           source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       hooks_and_terminal_devices_type:
-        status: pending
-        rule: hook_type_size
         inputs:
-          hook: {fields: [hookType, hookSize]}
-        parameters: {target: refs_fishery.hook_and_terminal_devices}
+          hooks: {fields: [hookType, hookSize]}
         note: E-SET-HOOKS.2
       hooks_and_terminal_devices_percentage:
-        status: pending
-        rule: copy
         inputs:
-          value: {field: proportion}
+          hooks: {fields: [proportion]}
         note: E-SET-HOOKS.3
-      hooks_and_terminal_devices_variations:
-        status: pending
-        rule: copy
-        inputs:
-          value: {field: hookOffset}
-        note: E-SET-HOOKS.4
+      hooks_and_terminal_devices_variations: {status: omitted, note: E-SET-HOOKS.4}
   E-SET-BAITS:
     rows:
       status: pending
