@@ -12,7 +12,7 @@ finalize_ros_trip(export_result, export_context)
 \item{export_context}{Prepared context from \code{\link[=prepare_export]{prepare_export()}}.}
 }
 \value{
-The result with finalized ROS fields and any unresolved diagnostics.
+The result with finalized ROS fields and export diagnostics.
 }
 \description{
 Finalize the ROS fields for one trip

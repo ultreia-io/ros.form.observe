@@ -3,7 +3,7 @@
 #' Finalize the ROS fields for one trip
 #' @param export_result Assembled result passed by [form.tools::run_form_export()].
 #' @param export_context Prepared context from [prepare_export()].
-#' @return The result with finalized ROS fields and any unresolved diagnostics.
+#' @return The result with finalized ROS fields and export diagnostics.
 #' @details [export_ros_trip()] supplies this function to the export engine.
 #'   Rules run in the order stored in the export context. The last rule builds
 #'   the ROS trip ID and updates the keys that carry it throughout the form.
@@ -12,8 +12,8 @@ finalize_ros_trip <- function(export_result, export_context) {
   for (rule in export_context$finalization_rules) {
     export_result <- rule(export_result, export_context)
   }
-  export_result$ready_to_write <- !nrow(export_result$diagnostics) && setequal(
-    names(export_result$tables), names(form.model::form_sheets(export_context$ros_form_model)))
+  export_result$ready_to_write <- all(export_result$diagnostics$status == EXPORT_RESULT_STATUS_WARNING) &&
+    setequal(names(export_result$tables), names(form.model::form_sheets(export_context$ros_form_model)))
   export_result
 }
 
@@ -70,7 +70,7 @@ record_trip_identity <- function(export_result, sheet, field, rule, resolution) 
   if (length(previous)) diagnostics <- diagnostics[-previous, , drop = FALSE]
   if (!is.null(resolution$message)) {
     diagnostics <- rbind(diagnostics, data.frame(sheet = sheet, field = field, row = 1L,
-      rule = rule, status = "unresolved", message = resolution$message,
+      rule = rule, status = EXPORT_RESULT_STATUS_UNRESOLVED, message = resolution$message,
       source_keys = I(list(export_result$source_rows[[sheet]][[1L]])),
       details = I(list(resolution$details))))
   }
