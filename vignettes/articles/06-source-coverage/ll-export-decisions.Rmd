@@ -446,20 +446,30 @@ blanks are reported as missing values.
 
 ### E-SET-HOOKS.1 — Hook grouping
 
-Agree grouping by the resolved hook code and aggregation of proportions.
+Write one row per fishing set and resolved ROS hook code. Reuse the trip and set IDs
+from `E-SET`.
 
 ### E-SET-HOOKS.2 — Hook type
 
-Use actual sizes. No fixed or invented replacement for Unknown.
+Combine the recorded hook family and size, and use only codes listed in the ROS
+Hook and Terminal Devices catalogue. Skip compositions with missing, unknown or
+unsupported values and report them in a warning, including when a set has no
+exportable hook rows. Trap-line remains unmapped until its equivalence to ROS
+`TLL` is confirmed.
+
+Improve this conversion once the IOTC Hook and Terminal Devices catalogue provides
+separate fields for hook type and size. Discuss adding those fields with IOTC so
+the exporter can match the recorded ObServe values directly to ROS entries.
 
 ### E-SET-HOOKS.3 — Hook proportion
 
-Copy only for one source composition. Aggregation is needed if target codes collapse source
-categories.
+Sum the recorded proportions within each set and ROS code. Keep the original shares
+of the exported hooks when part of the composition could not be mapped.
 
 ### E-SET-HOOKS.4 — Hook variations
 
-Confirm offset meaning and the ROS variation representation.
+Leave the field blank. ObServe can record the hook offset in degrees. All offsets are
+blank in the nine saved trips.
 
 ## E-SET-BAITS
 
