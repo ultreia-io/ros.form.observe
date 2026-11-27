@@ -40,3 +40,61 @@ test_that("light rows require positive lights and basket counts", {
   field_rule <- get_ll_export_field_rules()$light_total
   expect_identical(field_rule(list(lights_per_basket = 2L, baskets = 12L), NULL, NULL), 24L)
 })
+
+test_that("sinker weight uses flagged components and reports partial weights", {
+  rule <- get_ll_export_field_rules()$average_sinker_weight_g
+  inputs <- list(components = data.frame(
+    weightedSnap = TRUE, weightedSwivel = TRUE, snapWeight = 0.02, swivelWeight = 0.03))
+  expect_equal(rule(inputs, NULL, NULL), 50)
+
+  inputs$components$swivelWeight <- NA_real_
+  unresolved <- rule(inputs, NULL, NULL)
+  expect_identical(unresolved$status, "unresolved")
+  expect_identical(unresolved$details$missing_fields, "swivelWeight")
+
+  inputs$components$weightedSnap <- FALSE
+  inputs$components$weightedSwivel <- NA
+  expect_identical(rule(inputs, NULL, NULL), 0)
+})
+
+test_that("a set links to its sole branchline configuration", {
+  rule <- get_ll_export_field_rules()$branchline_details_configuration_number
+  expect_identical(rule(list(configurations = "first"), NULL, NULL), "first")
+  expect_null(rule(list(configurations = character()), NULL, NULL))
+
+  configurations <- c("first", "second")
+  ambiguous <- rule(list(configurations = configurations), NULL, NULL)
+  expect_identical(ambiguous$status, "warning")
+  expect_identical(ambiguous$value, NA_character_)
+  expect_identical(ambiguous$details$configuration_ids, configurations)
+})
+
+test_that("the branchline count uses the resolved configuration ID", {
+  rule <- get_ll_export_field_rules()$branchline_details_num_branchlines_set
+  context <- list(target_row = list(branchline_details_configuration_number = "configuration"))
+  expect_identical(rule(list(hooks = 1200L), context, NULL), 1200L)
+  expect_identical(rule(list(hooks = NA_integer_), context, NULL), NA_integer_)
+
+  context$target_row$branchline_details_configuration_number <- NA_character_
+  expect_null(rule(list(hooks = 1200L), context, NULL))
+})
+
+test_that("other mitigation slots map recorded codes and leave unused slots blank", {
+  codes <- sprintf("%02d", seq_len(15L))
+  mitigation_types <- data.frame(topiaid = paste0("id-", codes), code = codes)
+  context <- list(resources = list(observe_references = list(
+    "code_lists/ll_common.mitigationtype/topiaid" = list(data = mitigation_types))))
+  rule <- get_ll_export_field_rules()$mitigation_slots
+  slots <- lapply(seq_len(4L), function(slot) {
+    rule(list(measures = rev(mitigation_types$topiaid)), context, list(slot = slot))
+  })
+  expect_identical(slots, list("AA", "OT", NA_character_, NA_character_))
+  expect_null(rule(list(measures = character()), NULL, list(slot = 1L)))
+  expect_identical(rule(list(measures = c("id-08", "id-10", "id-11", "id-13", "id-14")),
+    context, list(slot = 1L)), NA_character_)
+
+  result <- rule(list(measures = c("id-04", "unknown-id")), context, list(slot = 1L))
+  expect_identical(result$status, "warning")
+  expect_identical(result$value, "AA")
+  expect_identical(result$details$mitigation_ids, "unknown-id")
+})
