@@ -9,7 +9,12 @@ get_ll_export_field_rules <- function() {
     observed_trip_summary_number_fishing_sets_observed = reuse_conducted_set_count,
     identification_flag_or_chartering_state = resolve_vessel_flag,
     licensed_target_species = resolve_licensed_targets,
-    trip_equipment = resolve_trip_equipment
+    trip_equipment = resolve_trip_equipment,
+    floatline_length = select_floatline_length,
+    leader_material_type = resolve_leader_material_type,
+    leader_material_percentage = sum_leader_material_proportions,
+    branchline_extreme = select_branchline_length_bound,
+    trip_targets = select_trip_target_species
   )
 }
 
@@ -20,7 +25,7 @@ get_ll_export_field_rules <- function() {
 prepare_ll_export_references <- function(export_context) {
   licensed_targets <- export_context$export_configuration$sheets[["V-INFO"]]$fields[["licensed_target_species"]]
   if (identical(licensed_targets$rule, "licensed_target_species") &&
-      identical(licensed_targets$status, "specified")) {
+      identical(licensed_targets$status, EXPORT_DECLARATION_STATUS_SPECIFIED)) {
     paths <- export_context$paths$workspace
     target_codes <- export_context$reference_tables$ros$code_lists$data[["refs_fishery_config.target_species"]]$code
     export_context$licensed_target_groups <- read_licensed_target_groups(paths$licensed_targets_path, target_codes)
