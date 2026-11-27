@@ -177,30 +177,28 @@ belongs to the ROS database consolidation.
 
 The trip ID comes from O-INFO. All three equipment responses are mandatory. ROS uses `NAV` for
 information that was never collected and `UNK` when information could not be determined during
-collection. The appropriate response for each source case remains open.
+collection.
 
 ### G-GENERAL.1 — Line setter or shooter
 
-Philippe exports `FALSE` for every trip. ObServe records `ll_observation.fishingSet.shooterUsed` at
-set level. The 2025 review found 21 positive flags, including one observer-monitored set. All 86
-flags in the nine saved trips are false. The ObServe field defaults to `FALSE`.
+Report `TRUE` when at least one set has `shooterUsed = TRUE` or records ObServe mitigation code
+`13` (Line shooter). Report `NAV` otherwise. The ObServe flag records use and defaults to
+`FALSE`. These entries leave it unknown whether a shooter was aboard.
 
-Report `TRUE` when a positive set record confirms use of the ROS equipment. A
-trip-level `FALSE` requires a confirmed absence. Agree how to report cases where availability was
-not collected.
+Philippe exports `FALSE` for every trip. The 2025 review found 21 positive use flags. All 86
+flags in the nine saved trips are false and none of the sets records mitigation code `13`.
 
 ### G-GENERAL.2 — Line hauler
 
-Philippe exports `TRUE` for every trip. ObServe trip gear records are a candidate source once we can
-identify a line hauler reliably. The nine saved trips have no `gearUseFeatures` rows. Agree a source
-or a missing-data response before filling this field.
+Report `NAV` for line-hauler availability. ObServe records hauling times and positions and leaves
+the equipment used unspecified. The ObServe gear and gear-characteristic catalogues have no
+line-hauler entry. Philippe exports a fixed `TRUE` for every trip.
 
 ### G-GENERAL.3 — Bait-casting machine
 
-Philippe exports `FALSE` for every trip. The ObServe mitigation catalogue includes a bait-casting
-machine category (code `14`). A selected category could confirm use once we agree the
-correspondence. The nine saved trips have no selected mitigation entries. Agree how to report
-unrecorded equipment availability.
+Report `TRUE` when at least one set records ObServe mitigation code `14` (Bait-casting machine).
+Report `NAV` otherwise because equipment availability is unrecorded. The nine saved trips have no
+selected mitigation entries. Philippe exports a fixed `FALSE` for every trip.
 
 ## G-CONFIG-BRANCHLINES
 
