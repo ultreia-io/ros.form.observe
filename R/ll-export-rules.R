@@ -81,3 +81,19 @@ resolve_licensed_targets <- function(inputs, context, parameters) {
   list(status = "unresolved", message = paste0(reason, paste(codes, collapse = ", "), "."),
     details = list(fao_codes = codes, candidate_codes = groups$code[candidates]))
 }
+
+#' Report whether a trip has recorded use of longline equipment
+#' @param inputs Mitigation type IDs and optional use flags for the trip's sets.
+#' @param context Rule context containing the ObServe mitigation catalogue.
+#' @param parameters Rule parameters containing the ObServe mitigation `code`.
+#' @return `"TRUE"` for a positive use flag or matching mitigation, otherwise `"NAV"`.
+#' @keywords internal
+resolve_trip_equipment <- function(inputs, context, parameters) {
+  if (any(inputs$used, na.rm = TRUE)) return("TRUE")
+
+  mitigation_types <- context$resources$observe_references[["code_lists/ll_common.mitigationtype/topiaid"]]$data
+  if (is.null(mitigation_types))
+    stop("Prepare the ObServe mitigation catalogue before resolving trip equipment.", call. = FALSE)
+  equipment_ids <- mitigation_types$topiaid[mitigation_types$code %in% parameters$code]
+  if (any(inputs$mitigation_types %in% equipment_ids)) "TRUE" else "NAV"
+}
