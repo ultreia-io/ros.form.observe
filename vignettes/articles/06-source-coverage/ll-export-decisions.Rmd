@@ -225,9 +225,9 @@ type, maximum streamer length, streamer count and attachment height need separat
 
 ## E-SET
 
-Use the ObServe fishing set's `number` for `set_id` in the first pass. Pad it to four digits
-with leading zeroes, for example `0007`. Child sheets follow the ObServe parent links to the
-same fishing set and use the same formatted number. The source links still use `topiaId`.
+On `E-SET`, pad the ObServe fishing set's `number` to four digits, for example `0007`.
+Cache the ROS set ID under the source set's `topiaId` for the current trip. Child sheets
+follow their ObServe parent links to that set and read the cached ROS ID.
 
 ### E-SET.1 — Setting timestamps
 
@@ -347,20 +347,24 @@ four slots in one diagnostic per set.
 
 ### E-SET-LIGHTS.1 — Row presence
 
-Decide row presence for recorded zero, missing categories and mixtures. Never default a missing
-count to zero.
+Write one row per set when the recorded lights per basket and number of baskets are both
+positive. Skip sets with a zero or missing count. A positive count requires both a light
+type and a colour. Report missing or unmapped categories for review.
 
 ### E-SET-LIGHTS.2 — Light type
 
-Review the initial type correspondences. Mixed categories do not supply counts for each component.
+Map chemical lights (`CH`) to `CL` and electric lights (`EL`) to `EL`. Map a mix of
+chemical and electric lights (`MX`) to `OT`, as Philippe did. Keep the mixture's total
+on one row.
 
 ### E-SET-LIGHTS.3 — Light colour
 
-Review the initial colour correspondences. Mixed categories do not supply counts for each component.
+Use the ROS light-colour correspondence. Map various colours (`VAR`) to `OT`, as
+Philippe did. The recorded count applies to the combined colours.
 
 ### E-SET-LIGHTS.4 — Light count
 
-Confirm the count applies to every basket. Retain missing inputs.
+Multiply ObServe `lightsticksPerBasketCount` by `totalBasketsCount`, as Philippe did.
 
 ## E-SET-MITIGATION-MEASURES
 

@@ -42,8 +42,8 @@ The source business codes below explain the pairs; the CSVs themselves use their
 | refs_biology.weight_measurements.csv      | 3     | ENT, VAT, VDK           | RD, GO, HD         |
 | refs_fishery.fish_processing_types.csv    | 3     | ENT, VAT, VDK           | RD, GO, HD         |
 | refs_biology.fate_types.csv               | 2     | DIS, RET                | DI, RE             |
-| refs_fishery.light_colours.csv            | 4     | B, G, P, Y              | BU, GR, OT, YL     |
-| refs_fishery.light_types.csv              | 2     | CH, EL                  | CL, EL             |
+| refs_fishery.light_colours.csv            | 5     | B, G, P, VAR, Y         | BU, GR, OT, YL     |
+| refs_fishery.light_types.csv              | 3     | CH, EL, MX              | CL, EL, OT         |
 | refs_fishery.line_material_types.csv      | 5     | BRL, GLW, MON, MUN, TR3 | BR, GW, NL, MN, TR |
 | refs_data.data_sources_ro.csv             | 1     | OB                      | OB                 |
 
