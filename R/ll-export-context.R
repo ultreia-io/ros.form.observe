@@ -22,7 +22,13 @@ get_ll_export_field_rules <- function() {
     leader_material_percentage = sum_leader_material_proportions,
     branchline_extreme = select_branchline_length_bound,
     trip_targets = select_trip_target_species,
-    light_total = calculate_set_light_total
+    light_total = calculate_set_light_total,
+    branchline_weighted = resolve_branchline_weighting,
+    average_sinker_weight_g = calculate_sinker_weight_g,
+    percent_branchline_weighted = estimate_weighted_branchline_percentage,
+    branchline_details_configuration_number = resolve_branchline_configuration_id,
+    branchline_details_num_branchlines_set = copy_configured_branchline_count,
+    mitigation_slots = select_other_mitigation_measure
   )
 }
 

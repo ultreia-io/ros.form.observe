@@ -223,3 +223,102 @@ select_trip_target_species <- function(inputs, context, parameters) {
 calculate_set_light_total <- function(inputs, context, parameters) {
   inputs$lights_per_basket * inputs$baskets
 }
+
+#' Resolve whether a set used weighted branchlines
+#' @param inputs ObServe weighted snap and weighted swivel flags.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return The ROS code `"TRUE"` when either flag is true, or `"FALSE"` otherwise.
+#' @keywords internal
+resolve_branchline_weighting <- function(inputs, context, parameters) {
+  if (any(inputs$weighted_snap, inputs$weighted_swivel, na.rm = TRUE)) "TRUE" else "FALSE"
+}
+
+#' Estimate the sinker weight from weighted branchline components
+#' @param inputs ObServe snap and swivel weighting flags and weights in kilograms.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return The combined weight in grams or a diagnostic identifying missing weights.
+#' @keywords internal
+calculate_sinker_weight_g <- function(inputs, context, parameters) {
+  components <- inputs$components
+  weighted <- c(components$weightedSnap, components$weightedSwivel) %in% TRUE
+  weights <- c(snapWeight = components$snapWeight, swivelWeight = components$swivelWeight)
+  weights <- weights[weighted]
+  missing_fields <- names(weights)[is.na(weights)]
+  if (length(missing_fields))
+    return(list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
+      message = "Weights are missing for flagged branchline components.",
+      details = list(missing_fields = missing_fields)))
+  sum(weights) * 1000
+}
+
+#' Estimate the percentage of weighted branchlines from the set flag
+#' @param inputs,parameters Arguments supplied by the export engine.
+#' @param context Rule context containing the earlier `branchline_weighted` value.
+#' @return `100` for `"TRUE"`, `0` for `"FALSE"`, or `NULL` for a missing response.
+#' @keywords internal
+estimate_weighted_branchline_percentage <- function(inputs, context, parameters) {
+  weighted <- context$target_row[["branchline_weighted"]]
+  if (is.null(weighted))
+    stop("Export branchline_weighted before its percentage.", call. = FALSE)
+  switch(weighted, "TRUE" = 100, "FALSE" = 0)
+}
+
+#' Resolve the branchline configuration for a set
+#' @param inputs ObServe composition IDs linked to the fishing set.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return The sole composition ID, `NULL` for no match, or a blank with a
+#'   warning listing the matching IDs when several compositions are linked.
+#' @keywords internal
+resolve_branchline_configuration_id <- function(inputs, context, parameters) {
+  configurations <- inputs$configurations
+  if (!length(configurations)) return(NULL)
+  if (length(configurations) == 1L) return(configurations[[1L]])
+
+  list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_,
+    message = "Several ObServe branchline configurations are linked to this set.",
+    details = list(configuration_ids = configurations))
+}
+
+#' Copy the hook count for a set with one branchline configuration
+#' @param inputs Recorded total hook count supplied as `hooks`.
+#' @param context Rule context containing the resolved configuration ID in the current row.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The hook count or `NULL` when the configuration ID is missing.
+#' @keywords internal
+copy_configured_branchline_count <- function(inputs, context, parameters) {
+  configuration_id <- context$target_row[["branchline_details_configuration_number"]]
+  if (is.null(configuration_id) || is.na(configuration_id)) return(NULL)
+  inputs$hooks
+}
+
+#' Select a recorded code for an other-mitigation slot
+#' @param inputs ObServe mitigation type IDs recorded for the set.
+#' @param context Rule context containing the prepared ObServe mitigation catalogue.
+#' @param parameters Rule parameters containing the target `slot` (1 to 4).
+#' @return A ROS mitigation code or a missing value for an empty slot. The first
+#'   slot carries a warning if any recorded types could not be mapped.
+#' @keywords internal
+select_other_mitigation_measure <- function(inputs, context, parameters) {
+  measures <- unique(inputs$measures)
+  if (!length(measures)) return(NULL)
+
+  mitigation_types <- context$resources$observe_references[["code_lists/ll_common.mitigationtype/topiaid"]]$data
+  if (is.null(mitigation_types))
+    stop("Prepare the ObServe mitigation catalogue before exporting other mitigation measures.", call. = FALSE)
+  codes <- mitigation_types$code[match(measures, mitigation_types$topiaid)]
+  dedicated <- c("08", "10", "11", "13", "14")
+  correspondence <- c(
+    "04" = "AA", "07" = "AA",
+    "01" = "OT", "02" = "OT", "03" = "OT", "05" = "OT",
+    "06" = "OT", "09" = "OT", "12" = "OT", "15" = "OT"
+  )
+  mapped <- unname(correspondence[codes])
+  values <- sort(unique(mapped[!is.na(mapped)]), method = "radix")
+  value <- values[parameters$slot]
+  unmapped <- is.na(mapped) & !codes %in% dedicated
+  if (parameters$slot == 1L && any(unmapped))
+    return(list(status = EXPORT_RESULT_STATUS_WARNING, value = value,
+      message = "Some ObServe mitigation types could not be mapped.",
+      details = list(mitigation_ids = measures[unmapped], mitigation_codes = codes[unmapped])))
+  value
+}
