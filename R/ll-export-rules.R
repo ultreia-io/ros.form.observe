@@ -1,5 +1,15 @@
 # Internal helpers ----------------------------------------------------------
 
+#' Select sets with a positive recorded light count
+#' @param inputs Set records with lights per basket and total baskets.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return One source row index per selected set.
+#' @keywords internal
+select_sets_with_lights <- function(inputs, context, parameters) {
+  sets <- inputs$records
+  as.list(which(sets$lightsticksPerBasketCount > 0L & sets$totalBasketsCount > 0L))
+}
+
 #' Count distinct sets linked to a fishing operation
 #' @param inputs Extracted sets and activities for one trip.
 #' @param context Rule context containing the prepared ObServe references.
@@ -203,4 +213,13 @@ select_trip_target_species <- function(inputs, context, parameters) {
   list(status = status, value = code,
     message = "Some trip target species could not be exported.",
     details = list(unmapped_species = unmapped, omitted_codes = omitted))
+}
+
+#' Calculate the number of lights deployed in a set
+#' @param inputs Recorded lights per basket and total baskets.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return The product of lights per basket and total baskets.
+#' @keywords internal
+calculate_set_light_total <- function(inputs, context, parameters) {
+  inputs$lights_per_basket * inputs$baskets
 }

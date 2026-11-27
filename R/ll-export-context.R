@@ -1,5 +1,12 @@
 # Internal helpers ----------------------------------------------------------
 
+#' Get the row rules for longline exports
+#' @return A named list of longline row selection callbacks.
+#' @keywords internal
+get_ll_export_row_rules <- function() {
+  list(light_rows = select_sets_with_lights)
+}
+
 #' Get the field rules for longline exports
 #' @return A named list of longline field callbacks.
 #' @keywords internal
@@ -14,7 +21,8 @@ get_ll_export_field_rules <- function() {
     leader_material_type = resolve_leader_material_type,
     leader_material_percentage = sum_leader_material_proportions,
     branchline_extreme = select_branchline_length_bound,
-    trip_targets = select_trip_target_species
+    trip_targets = select_trip_target_species,
+    light_total = calculate_set_light_total
   )
 }
 
