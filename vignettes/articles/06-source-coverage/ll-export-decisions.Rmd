@@ -370,39 +370,77 @@ Multiply ObServe `lightsticksPerBasketCount` by `totalBasketsCount`, as Philippe
 
 ### E-SET-MITIGATION-MEASURES.1 — Row presence
 
-Required observations and row presence are unresolved.
+Leave the worksheet empty. The field decisions below document how to populate it if
+mitigation rows are enabled later.
 
 ### E-SET-MITIGATION-MEASURES.2 — Tori-line count
 
-Tori-line membership indicates a category, not the deployed count.
+ObServe records tori-line use through mitigation code `08`. The number of lines deployed
+is unavailable. Export `0` as the default for this field, including when code `08` is recorded.
 
-### E-SET-MITIGATION-MEASURES.3 — Branchline weighting
+### E-SET-MITIGATION-MEASURES.3 — Minimum deck lighting
 
-Define actual branchline weighting. Default-false component flags do not establish absence.
+ObServe 10.0 has no field for minimum deck lighting during setting. Export the ROS Logical
+Responses code `NAV` (Not available).
 
-### E-SET-MITIGATION-MEASURES.4 — Average sinker weight
+### E-SET-MITIGATION-MEASURES.4 — Branchline weighting
 
-Component weights are kg, but their sum is not an established average sinker weight.
+Export `TRUE` when ObServe's `weightedSnap` or `weightedSwivel` flag is true.
+Export `FALSE` otherwise. Treat missing flags as false, as Philippe did.
 
-### E-SET-MITIGATION-MEASURES.5 — Weighted branchline proportion
+### E-SET-MITIGATION-MEASURES.5 — Average sinker weight
 
-No measured weighting proportion. Equipment presence must not become 100 percent.
+Estimate the sinker weight by summing ObServe's `snapWeight` and `swivelWeight` for the
+components flagged as weighted. Convert the sum from kilograms to grams. Use `0` when
+neither component is flagged. If a flagged component has no recorded weight, leave the
+field blank and report the missing weight.
 
-### E-SET-MITIGATION-MEASURES.6 — Hook pods
+### E-SET-MITIGATION-MEASURES.6 — Weighted branchline proportion
 
-Underwater-setting equipment does not establish hook-pod use. No FALSE default.
+Reuse the exported `branchline_weighted` value. Following Philippe's rule, assume every
+branchline was weighted when it is `TRUE` and export `100`. When it is `FALSE`, assume
+none were weighted and export `0`. ObServe has no measured percentage for the set.
 
-### E-SET-MITIGATION-MEASURES.7 — Branchline configuration
+### E-SET-MITIGATION-MEASURES.7 — Hook-to-sinker distance
 
-Confirm the configuration association. Never take the first of several compositions.
+Philippe divided the mean branchline length for each set by two and converted it to
+centimetres. This assumes the sinker sits halfway along the branchline.
 
-### E-SET-MITIGATION-MEASURES.8 — Branchline count
+Leave the field blank. Ask Philippe where the weighted swivel sits relative to the hook
+and confirm that it is at the far end of the leader before using ObServe's
+`tracelineLength` as the hook-to-sinker distance.
 
-Confirm hooks/branchlines equivalence and allocation across configurations.
+### E-SET-MITIGATION-MEASURES.8 — Hook pods
 
-### E-SET-MITIGATION-MEASURES.9 — Other mitigation measures
+ObServe 10.0 has no dedicated hook-pod code. Mitigation code `12` identifies an
+underwater setting device and does not confirm hook-pod use. Export the ROS Logical
+Responses code `NAV` (Not available).
 
-Correspondence, order, overflow and fewer than four measures need a rule. No NO default.
+### E-SET-MITIGATION-MEASURES.9 — Branchline configuration
+
+When one ObServe branchline composition is linked to the set, copy its `topiaId`.
+This is the same configuration ID written to `G-CONFIG-BRANCHLINES`. Leave the field
+blank when no composition is linked. If several are linked, leave it blank and report
+the matching IDs in a warning.
+
+### E-SET-MITIGATION-MEASURES.10 — Branchline count
+
+When note .9 resolves a single configuration ID, copy ObServe's `totalHooksCount`.
+As in Philippe's export, this assumes one hook per branchline. Leave the count blank if
+the hook count is missing or the set has zero or several compositions. For several
+compositions, the warning in note .9 already lists the matching IDs.
+
+### E-SET-MITIGATION-MEASURES.11 — Other mitigation measures
+
+Map ObServe mitigation codes `04` and `07` to ROS `AA` (Active acoustic deterrents).
+Map `01`, `02`, `03`, `05`, `06`, `09`, `12` and `15` to `OT` (Others).
+Codes `08`, `10`, `11`, `13` and `14` are covered by dedicated ROS fields.
+Write each mapped code once, with `AA` before `OT`, and report any unmapped recorded
+types for review.
+
+Leave unused slots blank. An empty ObServe selection gives no evidence that no other
+measure was used. The ROS LL 4.2.0 model marks all four slots mandatory, so these
+blanks are reported as missing values.
 
 ## E-SET-HOOKS
 
