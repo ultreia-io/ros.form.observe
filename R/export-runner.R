@@ -77,7 +77,7 @@ extract_export_sources <- function(export_context) {
 
 #' Transform one extracted ObServe trip into ROS tables
 #' @param export_plan Plan from [form.tools::prepare_form_export()] built with
-#'   the form models, configuration and rules in `export_context`.
+#'   the form models, configuration, `row_rules` and `field_rules` in `export_context`.
 #' @param observe_trip_tables Named list of extracted ObServe tables for the trip.
 #' @param export_context Prepared batch context from [prepare_export()].
 #' @return The ROS tables and diagnostics after [finalize_ros_trip()].

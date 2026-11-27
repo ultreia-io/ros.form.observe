@@ -3,17 +3,17 @@
 #' Load the inputs shared by trips in an export
 #' @param export_settings Export settings from [export_settings()].
 #' @return An S3 `export_context` containing the settings, paths, both form
-#'   models, the mapping definition, the export configuration and the shared
-#'   and gear-specific rules, plus the finalization rules in execution order.
+#'   models, the mapping definition, the export configuration, shared row rules
+#'   and field rules for the selected gear, plus finalization rules in execution order.
 #' @details Run [prepare_export_inputs()] first. Use [prepare_export_references()]
 #'   to add the catalogue data, lookup indexes and prepared mapping.
 #' @export
 load_export_context <- function(export_settings) {
   paths <- export_paths(export_settings)
   inputs <- paths$workspace
-  export_rules <- get_shared_export_rules()
+  field_rules <- get_shared_export_field_rules()
   if (identical(export_settings$gear, ros.form.model::ROS_FORM_LL))
-    export_rules <- c(export_rules, get_ll_export_rules())
+    field_rules <- c(field_rules, get_ll_export_field_rules())
 
   structure(list(
     settings = export_settings,
@@ -22,7 +22,8 @@ load_export_context <- function(export_settings) {
     ros_form_model = form.model::read_form_model(inputs$ros_form_path),
     mapping_definition = form.references::read_mapping_configuration(inputs$mapping_path),
     export_configuration = form.tools::read_form_export(inputs$export_configuration_path),
-    export_rules = export_rules,
+    row_rules = get_shared_export_row_rules(),
+    field_rules = field_rules,
     finalization_rules = get_finalization_rules()
   ), class = "export_context")
 }
@@ -74,12 +75,21 @@ prepare_export_references <- function(export_context) {
 
 # Internal helpers ----------------------------------------------------------
 
-#' Get the rules shared by all export gears
-#' @return A named list of shared export callbacks.
+#' Get the row rules shared by all export gears
+#' @return A named list of row selection callbacks.
 #' @keywords internal
-get_shared_export_rules <- function() {
+get_shared_export_row_rules <- function() {
   list(
     one_row = select_one_row,
+    each_related_row = select_each_related_row
+  )
+}
+
+#' Get the field rules shared by all export gears
+#' @return A named list of field callbacks.
+#' @keywords internal
+get_shared_export_field_rules <- function() {
+  list(
     input = read_export_input,
     constant = read_export_constant,
     copy = copy_source_value,

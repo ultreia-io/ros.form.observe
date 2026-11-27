@@ -10,6 +10,15 @@ select_one_row <- function(inputs, context, parameters) {
   list(1L)
 }
 
+#' Select one output row per related source record
+#' @param inputs Related source records selected by the row binding as `records`.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return A list containing one source row index per output row.
+#' @keywords internal
+select_each_related_row <- function(inputs, context, parameters) {
+  as.list(seq_len(nrow(inputs$records)))
+}
+
 #' Read a value supplied in the batch YAML
 #' @param inputs,context,parameters Arguments supplied by the export engine.
 #' @return The input value or an omitted result for a blank optional field.

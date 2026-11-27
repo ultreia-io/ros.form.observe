@@ -8,7 +8,7 @@ export_ros_trip(export_plan, observe_trip_tables, export_context)
 }
 \arguments{
 \item{export_plan}{Plan from \code{\link[form.tools:prepare_form_export]{form.tools::prepare_form_export()}} built with
-the form models, configuration and rules in \code{export_context}.}
+the form models, configuration, \code{row_rules} and \code{field_rules} in \code{export_context}.}
 
 \item{observe_trip_tables}{Named list of extracted ObServe tables for the trip.}
 

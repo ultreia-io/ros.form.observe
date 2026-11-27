@@ -1,9 +1,9 @@
 # Internal helpers ----------------------------------------------------------
 
 #' Get the field rules for longline exports
-#' @return A named list of longline export callbacks.
+#' @return A named list of longline field callbacks.
 #' @keywords internal
-get_ll_export_rules <- function() {
+get_ll_export_field_rules <- function() {
   list(
     observed_trip_summary_number_fishing_sets_conducted = count_conducted_sets,
     observed_trip_summary_number_fishing_sets_observed = reuse_conducted_set_count,
