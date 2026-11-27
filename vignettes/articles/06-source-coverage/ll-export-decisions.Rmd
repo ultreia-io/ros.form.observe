@@ -202,9 +202,14 @@ selected mitigation entries. Philippe exports a fixed `FALSE` for every trip.
 
 ## G-CONFIG-BRANCHLINES
 
-### G-CONFIG-BRANCHLINES.1 — Identifiers and omitted details
+### G-CONFIG-BRANCHLINES.1 — One row per composition
 
-Fill only the trip and configuration identifiers. Section and storage meanings remain unresolved.
+Write one row per ObServe `ll_observation.branchlinesComposition` record. Copy its `topiaId`
+as the configuration ID and use the same trip ID as O-INFO.
+
+Leave section ID, material, length and diameter blank. ROS asks for sections of a branchline.
+ObServe sections divide the fishing set, and the composition details cannot be assigned to a ROS
+section. Leave storage blank because no storage method is recorded for the composition.
 
 ## G-CONFIG-MITIGATION-DEVICES
 

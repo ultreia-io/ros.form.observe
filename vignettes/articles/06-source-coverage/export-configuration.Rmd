@@ -77,7 +77,8 @@ convention. Shared field rules and active row rules name their callbacks explici
 checks the callback names when it prepares the plan.
 Set `pending`, `unavailable`, or `omitted` explicitly.
 
-The export context combines shared callbacks with the callbacks for the selected gear.
+Pass the export context's `row_rules` and `field_rules` separately to `form.tools::prepare_form_export()`.
+Row rules are shared across gears. Field rules combine shared callbacks with those for the selected gear.
 
 `export_ros_trip()` runs the prepared export plan and passes the assembled tables to
 `finalize_ros_trip()`. The finalizer applies the rules in the export context in order.

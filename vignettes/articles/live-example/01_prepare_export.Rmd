@@ -137,7 +137,8 @@ From the workspace directory, prepare the batch.
 export_context <- ros.form.observe::prepare_export("ll-2026/export-runner.yaml")
 ```
 
-The context holds both form models, the selected catalogue tables, the mapping, the export rules and the META values.
+The context holds both form models, the selected catalogue tables, the mapping, the row and field rules
+and the META values.
 
 ## Directory layout
 
