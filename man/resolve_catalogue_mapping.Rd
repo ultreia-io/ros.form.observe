@@ -14,7 +14,7 @@ resolve_catalogue_mapping(inputs, context, parameters)
 \item{parameters}{Rule parameters containing the ROS catalogue table ID as \code{target}.}
 }
 \value{
-The mapped code, an omitted result for missing input, or an unresolved diagnostic.
+The mapped code, \code{NULL} for missing input, or an unresolved diagnostic.
 }
 \description{
 Map an ObServe catalogue value to a ROS code

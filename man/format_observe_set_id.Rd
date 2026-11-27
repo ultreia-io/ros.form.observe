@@ -2,19 +2,22 @@
 % Please edit documentation in R/export-rules.R
 \name{format_observe_set_id}
 \alias{format_observe_set_id}
-\title{Format an ObServe set number as a ROS set identifier}
+\title{Format and cache a ROS set identifier}
 \usage{
 format_observe_set_id(inputs, context, parameters)
 }
 \arguments{
-\item{inputs}{ObServe set number supplied as \code{number}.}
+\item{inputs}{ObServe set number and source set identifier, supplied as
+\code{number} and \code{source_id}.}
 
-\item{context, parameters}{Arguments supplied by the export engine.}
+\item{context}{Target field and identity cache for the current export run.}
+
+\item{parameters}{Arguments supplied by the export engine.}
 }
 \value{
 A four-digit text identifier or an unresolved diagnostic.
 }
 \description{
-Format an ObServe set number as a ROS set identifier
+Format and cache a ROS set identifier
 }
 \keyword{internal}

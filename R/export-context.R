@@ -3,17 +3,20 @@
 #' Load the inputs shared by trips in an export
 #' @param export_settings Export settings from [export_settings()].
 #' @return An S3 `export_context` containing the settings, paths, both form
-#'   models, the mapping definition, the export configuration, shared row rules
-#'   and field rules for the selected gear, plus finalization rules in execution order.
+#'   models, the mapping definition, the export configuration, row and field rules
+#'   for the selected gear, and finalization rules in execution order.
 #' @details Run [prepare_export_inputs()] first. Use [prepare_export_references()]
 #'   to add the catalogue data, lookup indexes and prepared mapping.
 #' @export
 load_export_context <- function(export_settings) {
   paths <- export_paths(export_settings)
   inputs <- paths$workspace
+  row_rules <- get_shared_export_row_rules()
   field_rules <- get_shared_export_field_rules()
-  if (identical(export_settings$gear, ros.form.model::ROS_FORM_LL))
+  if (identical(export_settings$gear, ros.form.model::ROS_FORM_LL)) {
+    row_rules <- c(row_rules, get_ll_export_row_rules())
     field_rules <- c(field_rules, get_ll_export_field_rules())
+  }
 
   structure(list(
     settings = export_settings,
@@ -22,7 +25,7 @@ load_export_context <- function(export_settings) {
     ros_form_model = form.model::read_form_model(inputs$ros_form_path),
     mapping_definition = form.references::read_mapping_configuration(inputs$mapping_path),
     export_configuration = form.tools::read_form_export(inputs$export_configuration_path),
-    row_rules = get_shared_export_row_rules(),
+    row_rules = row_rules,
     field_rules = field_rules,
     finalization_rules = get_finalization_rules()
   ), class = "export_context")
@@ -96,8 +99,8 @@ get_shared_export_field_rules <- function() {
     catalogue_mapping = resolve_catalogue_mapping,
     knots_to_metres_per_second = convert_knots_to_metres_per_second,
     identity = resolve_source_identity,
-    identity_to_cache = cache_export_identity,
-    identity_from_cache = read_cached_identity,
+    identity_to_cache = form.tools::export_identity_cache_write,
+    identity_from_cache = form.tools::export_identity_cache_read,
     format_set_id = format_observe_set_id,
     person_full_name = read_observe_person_name,
     personnel_fishing_master_nationality = resolve_fishing_master_nationality,

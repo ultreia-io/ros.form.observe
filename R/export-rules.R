@@ -51,13 +51,13 @@ copy_source_value <- function(inputs, context, parameters) {
 #' @param inputs ObServe identifier supplied as `value`.
 #' @param context Rule context containing the prepared catalogue mappings.
 #' @param parameters Rule parameters containing the ROS catalogue table ID as `target`.
-#' @return The mapped code, an omitted result for missing input, or an unresolved diagnostic.
+#' @return The mapped code, `NULL` for missing input, or an unresolved diagnostic.
 #' @keywords internal
 resolve_catalogue_mapping <- function(inputs, context, parameters) {
   mapped <- form.references::map_reference_values(context$resources$mapping_references,
     parameters$target, inputs$value)
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
-  if (identical(mapped$status, "missing_input")) return(list(status = EXPORT_RESULT_STATUS_OMITTED))
+  if (identical(mapped$status, "missing_input")) return(NULL)
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
     message = paste0("Review the ObServe correspondence for ", parameters$target, "."),
     details = list(source_value = mapped$source_value,
@@ -86,39 +86,11 @@ resolve_source_identity <- function(inputs, context, parameters) {
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED, message = "This identity still needs an agreed export rule.")
 }
 
-#' Cache an identity under the current target field name
-#' @param inputs Source identifier supplied as `value`.
+#' Format and cache a ROS set identifier
+#' @param inputs ObServe set number and source set identifier, supplied as
+#'   `number` and `source_id`.
 #' @param context Target field and identity cache for the current export run.
 #' @param parameters Arguments supplied by the export engine.
-#' @return The identifier stored for the target field.
-#' @keywords internal
-cache_export_identity <- function(inputs, context, parameters) {
-  value <- form.tools::require_nonempty_string(inputs$value, context$field)
-  cache <- context$identity_cache
-  if (!is.environment(cache)) stop("The export run must provide an identity cache.", call. = FALSE)
-  existing <- cache[[context$field]]
-  if (!is.null(existing) && !identical(existing, value))
-    stop("Conflicting cached identity for ", context$field, ".", call. = FALSE)
-  cache[[context$field]] <- value
-  value
-}
-
-#' Read the identity cached for the current target field
-#' @param inputs,parameters Arguments supplied by the export engine.
-#' @param context Target field and identity cache for the current export run.
-#' @return The cached identifier or an unresolved diagnostic.
-#' @keywords internal
-read_cached_identity <- function(inputs, context, parameters) {
-  value <- context$identity_cache[[context$field]]
-  if (is.null(value))
-    return(list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
-      message = paste0("No cached identity for ", context$field, ".")))
-  value
-}
-
-#' Format an ObServe set number as a ROS set identifier
-#' @param inputs ObServe set number supplied as `number`.
-#' @param context,parameters Arguments supplied by the export engine.
 #' @return A four-digit text identifier or an unresolved diagnostic.
 #' @keywords internal
 format_observe_set_id <- function(inputs, context, parameters) {
@@ -126,7 +98,8 @@ format_observe_set_id <- function(inputs, context, parameters) {
   if (length(number) != 1L || is.na(number) || number < 0L || number > 9999L)
     return(list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
       message = "Expected one ObServe set number that fits four digits."))
-  sprintf("%04d", number)
+  form.tools::export_identity_cache_write(
+    list(value = sprintf("%04d", number), source_id = inputs$source_id), context, parameters)
 }
 
 #' Assemble a full name from the ObServe person record

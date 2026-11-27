@@ -11,8 +11,8 @@ load_export_context(export_settings)
 }
 \value{
 An S3 \code{export_context} containing the settings, paths, both form
-models, the mapping definition, the export configuration, shared row rules
-and field rules for the selected gear, plus finalization rules in execution order.
+models, the mapping definition, the export configuration, row and field rules
+for the selected gear, and finalization rules in execution order.
 }
 \description{
 Load the inputs shared by trips in an export
