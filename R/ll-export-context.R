@@ -4,7 +4,10 @@
 #' @return A named list of longline row selection callbacks.
 #' @keywords internal
 get_ll_export_row_rules <- function() {
-  list(light_rows = select_sets_with_lights)
+  list(
+    light_rows = select_sets_with_lights,
+    hook_composition_rows = group_hook_compositions
+  )
 }
 
 #' Get the field rules for longline exports
@@ -28,7 +31,9 @@ get_ll_export_field_rules <- function() {
     percent_branchline_weighted = estimate_weighted_branchline_percentage,
     branchline_details_configuration_number = resolve_branchline_configuration_id,
     branchline_details_num_branchlines_set = copy_configured_branchline_count,
-    mitigation_slots = select_other_mitigation_measure
+    mitigation_slots = select_other_mitigation_measure,
+    hooks_and_terminal_devices_type = read_grouped_hook_code,
+    hooks_and_terminal_devices_percentage = sum_hook_proportions
   )
 }
 

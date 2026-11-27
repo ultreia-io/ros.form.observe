@@ -322,3 +322,82 @@ select_other_mitigation_measure <- function(inputs, context, parameters) {
       details = list(mitigation_ids = measures[unmapped], mitigation_codes = codes[unmapped])))
   value
 }
+
+#' Group hook compositions by fishing set and ROS hook code
+#' @param inputs ObServe hook composition records for the trip.
+#' @param context Rule context with prepared hook reference lookups.
+#' @param parameters Arguments supplied by the export engine.
+#' @return Row groups and, when needed, a warning listing skipped compositions.
+#' @keywords internal
+group_hook_compositions <- function(inputs, context, parameters) {
+  hooks <- inputs$records
+  if (!nrow(hooks)) return(list())
+
+  resolved <- resolve_hook_codes(hooks, context$resources)
+  kept <- which(!is.na(resolved$code))
+  groups <- split(kept, list(hooks$fishingSet[kept], resolved$code[kept]), drop = TRUE)
+  skipped <- is.na(resolved$code)
+  if (!any(skipped)) return(groups)
+
+  details <- data.frame(hooks[skipped, c("fishingSet", "topiaId", "proportion"), drop = FALSE],
+    resolved[skipped, c("type", "size", "reason"), drop = FALSE], row.names = NULL)
+  list(status = EXPORT_RESULT_STATUS_WARNING, groups = groups,
+    message = "Some hook compositions have missing or unsupported types or sizes.",
+    details = list(compositions = details))
+}
+
+#' Read the ROS code shared by a group of hook compositions
+#' @param inputs ObServe hook types and sizes from one row group.
+#' @param context Rule context with prepared hook reference lookups.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The group's ROS hook code.
+#' @keywords internal
+read_grouped_hook_code <- function(inputs, context, parameters) {
+  resolve_hook_codes(inputs$hooks[1L, , drop = FALSE], context$resources)$code
+}
+
+#' Sum the recorded shares for one hook code in a fishing set
+#' @param inputs Recorded proportions for the selected hook compositions.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return The sum of the selected percentages.
+#' @keywords internal
+sum_hook_proportions <- function(inputs, context, parameters) {
+  sum(inputs$hooks$proportion)
+}
+
+#' Resolve recorded ObServe types and sizes against the ROS hook catalogue
+#' @param hooks Data frame with ObServe hook type and size IDs.
+#' @param resources Export context with prepared ObServe and ROS references.
+#' @return A data frame of ObServe codes, ROS codes and reasons for missing codes.
+#' @keywords internal
+resolve_hook_codes <- function(hooks, resources) {
+  types <- resources$observe_references[["code_lists/ll_common.hooktype/topiaid"]]$data
+  sizes <- resources$observe_references[["code_lists/ll_common.hooksize/topiaid"]]$data
+  target <- resources$ros_references[["code_lists/refs_fishery.hook_and_terminal_devices/code"]]$data
+  if (is.null(types) || is.null(sizes) || is.null(target))
+    stop("Prepare the ObServe and ROS hook catalogues before exporting hooks.", call. = FALSE)
+
+  type <- types$code[match(hooks$hookType, types$topiaid)]
+  size <- sizes$code[match(hooks$hookSize, sizes$topiaid)]
+  families <- c(
+    "01" = "C", "05" = "C", "06" = "C",
+    "02" = "J", "11" = "J", "12" = "J",
+    "07" = "H", "08" = "H", "09" = "H", "10" = "H",
+    "04" = "S", "03" = "T"
+  )
+  family <- unname(families[type])
+  fractional <- family %in% c("C", "J") & grepl("^[0-9]{1,2}/0$", size)
+  sun <- family %in% c("H", "T") & grepl("^[0-9][.][0-9] sun$", size)
+  spanish <- family %in% "S" & grepl("^[0-9]{1,2}$", size)
+  suffix <- rep(NA_character_, length(size))
+  suffix[fractional] <- sprintf("%02d", as.integer(sub("/0$", "", size[fractional])))
+  suffix[sun] <- gsub("[^0-9]", "", size[sun])
+  suffix[spanish] <- sprintf("%02d", as.integer(size[spanish]))
+
+  code <- paste0(family, suffix)
+  code[!code %in% target$code] <- NA_character_
+  reason <- ifelse(is.na(family), "unsupported_type",
+    ifelse(is.na(size) | size %in% "Unknown", "missing_size", "unsupported_type_size"))
+  reason[!is.na(code)] <- NA_character_
+  data.frame(type = type, size = size, code = code, reason = reason, stringsAsFactors = FALSE)
+}
