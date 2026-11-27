@@ -30,3 +30,13 @@ test_that("branchline bounds use positive finite lengths", {
   expect_null(field_rule(inputs, NULL, list(bound = "minimum")))
   expect_null(field_rule(inputs, NULL, list(bound = "maximum")))
 })
+
+test_that("light rows require positive lights and basket counts", {
+  sets <- data.frame(lightsticksPerBasketCount = c(2L, 0L, NA_integer_, 2L, 2L),
+    totalBasketsCount = c(12L, 12L, 12L, 0L, NA_integer_))
+  row_rule <- get_ll_export_row_rules()$light_rows
+  expect_identical(row_rule(list(records = sets), NULL, NULL), list(1L))
+
+  field_rule <- get_ll_export_field_rules()$light_total
+  expect_identical(field_rule(list(lights_per_basket = 2L, baskets = 12L), NULL, NULL), 24L)
+})
