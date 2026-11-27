@@ -310,6 +310,7 @@ sheets:
         rule: format_set_id
         inputs:
           number: {field: number}
+          source_id: {field: topiaId}
       start_setting_date_time:
         rule: copy
         inputs:
@@ -441,34 +442,30 @@ sheets:
         note: E-SET.15
   E-SET-LIGHTS:
     rows:
-      status: pending
       rule: light_rows
       inputs:
-        records: {sheet: ll_observation.fishingSet, within: ll_common.trip}
+        records: {sheet: ll_observation.fishingSet, fields: [lightsticksPerBasketCount, totalBasketsCount], within: ll_common.trip}
       note: E-SET-LIGHTS.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {field: number}
+          source_id: {field: topiaId}
       type:
-        status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: lightsticksType}
         parameters: {target: refs_fishery.light_types}
         note: E-SET-LIGHTS.2
       colour:
-        status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: lightsticksColor}
         parameters: {target: refs_fishery.light_colours}
         note: E-SET-LIGHTS.3
       number_of_lights:
-        status: pending
         rule: light_total
         inputs:
           lights_per_basket: {field: lightsticksPerBasketCount}
@@ -485,9 +482,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {field: number}
+          source_id: {field: topiaId}
       number_tori_lines_deployed:
         status: pending
         rule: unresolved
@@ -573,9 +570,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       hooks_and_terminal_devices_type:
         status: pending
         rule: hook_type_size
@@ -606,9 +603,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       bait_condition:
         status: pending
         rule: bait_condition
@@ -639,9 +636,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {field: number}
+          source_id: {field: topiaId}
       start_hauling_date_time:
         status: pending
         rule: timestamp
@@ -709,9 +706,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       branchline_configuration_id:
         status: pending
         rule: configuration_link
@@ -734,9 +731,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
         rule: identity
         inputs:
@@ -802,9 +799,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
         rule: identity
         inputs:
@@ -957,9 +954,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
         rule: identity
         inputs:
@@ -1057,9 +1054,9 @@ sheets:
       observed_trip_id:
         rule: identity_from_cache
       set_id:
-        rule: format_set_id
+        rule: identity_from_cache
         inputs:
-          number: {sheet: ll_observation.fishingSet, field: number}
+          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
         rule: identity
         inputs:
