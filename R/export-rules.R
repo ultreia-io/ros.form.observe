@@ -20,6 +20,15 @@ read_export_input <- function(inputs, context, parameters) {
   value
 }
 
+#' Return a constant declared in the export configuration
+#' @param inputs,context Arguments supplied by the export engine.
+#' @param parameters Rule parameters containing `value`.
+#' @return The configured value.
+#' @keywords internal
+read_export_constant <- function(inputs, context, parameters) {
+  parameters$value
+}
+
 #' Copy a source value into the target field
 #' @param inputs Source value supplied as `value`.
 #' @param context,parameters Arguments supplied by the export engine.

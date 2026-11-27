@@ -81,6 +81,7 @@ get_shared_export_rules <- function() {
   list(
     one_row = select_one_row,
     input = read_export_input,
+    constant = read_export_constant,
     copy = copy_source_value,
     identity = resolve_source_identity,
     identity_to_cache = cache_export_identity,
