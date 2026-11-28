@@ -170,3 +170,42 @@ test_that("catch IDs start at one for each set and survive input reordering", {
   expect_identical(assign_ids(catches), expected)
   expect_identical(assign_ids(catches[c(3L, 1L, 2L), ]), expected)
 })
+
+test_that("specimens require an individual catch, a recorded length and an exported parent", {
+  catches <- data.frame(topiaId = c("measured", "unmeasured", "grouped", "skipped"),
+    acquisitionMode = c(0L, 0L, 1L, 0L), count = 1L)
+  measurements <- data.frame(catch = c("measured", "measured", "unmeasured", "grouped", "skipped"),
+    size = c(30, 45, NA, 50, 55))
+  context <- list(field = "catch_id", identity_cache = new.env(parent = emptyenv()))
+  for (catch_id in catches$topiaId[1:3]) {
+    form.tools::export_identity_cache_write(list(source_id = catch_id, value = "0001"), context, NULL)
+  }
+  rule <- get_ll_export_row_rules()$specimen_rows
+
+  expect_identical(rule(list(records = catches, measurements = measurements), context, NULL), list(1L))
+})
+
+test_that("multiple specimen weights produce one finding and leave all weight fields blank", {
+  weights <- data.frame(topiaId = c("weight-1", "weight-2"), weight = c(20, 30))
+  rule <- get_ll_export_field_rules()$weight_component
+
+  processing <- rule(list(measures = weights), NULL, list(component = "weight_processing_type"))
+  expect_identical(processing$status, EXPORT_RESULT_STATUS_WARNING)
+  expect_identical(processing$value, NA_character_)
+  expect_identical(processing$details$measurements, weights)
+  expect_null(rule(list(measures = weights), NULL, list(component = "weight_value_kg")))
+  expect_null(rule(list(measures = weights), NULL, list(component = "weight_estimation_method")))
+})
+
+test_that("an unknown ObServe weight reference produces a finding and keeps the weight", {
+  weights <- data.frame(topiaId = "weight-1", weight = 20.5, weightMeasureType = "missing-type")
+  types <- form.references::reference_index(data.frame(topiaid = "known-type"), "topiaid")
+  context <- list(resources = list(observe_references = list("code_lists/common.weightmeasuretype/topiaid" = types)))
+  rule <- get_ll_export_field_rules()$weight_component
+
+  processing <- rule(list(measures = weights), context, list(component = "weight_processing_type"))
+  expect_identical(processing$status, EXPORT_RESULT_STATUS_WARNING)
+  expect_identical(processing$value, NA_character_)
+  expect_identical(processing$details$source_value, "missing-type")
+  expect_identical(rule(list(measures = weights), context, list(component = "weight_value_kg")), 20.5)
+})
