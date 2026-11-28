@@ -676,6 +676,7 @@ sheets:
       rule: catch_rows
       inputs:
         records: {sheet: ll_observation.catch, within: ll_common.trip}
+      note: E-SET-CATCHES.7
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -684,59 +685,39 @@ sheets:
         inputs:
           source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
-        rule: identity
+        rule: identity_from_cache
         inputs:
-          value: {field: topiaId}
-        parameters: {key: catch}
+          source_id: {field: topiaId}
+        note: E-SET-CATCHES.8
       species:
         rule: catalogue_mapping
         inputs:
           value: {field: species}
-        parameters: {target: refs_biology.species}
+        parameters:
+          target: refs_biology.species
+          fallbacks: {"BIL*": BIL, IQV: BRA, OFJ: OMZ}
+        note: E-SET-CATCHES.7
       fate_type:
-        status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: catchFate}
         parameters: {target: refs_biology.fate_types}
         note: E-SET-CATCHES.1
       fate_code:
-        status: pending
-        rule: fate_reason
         inputs:
           fate: {field: catchFate}
-        parameters: {target: refs_biology.fates}
         note: E-SET-CATCHES.2
       sampling_method:
-        status: pending
-        rule: unresolved
-        inputs:
-          acquisition: {field: acquisitionMode}
-          method: {sheet: ll_common.trip, field: observationMethod}
+        rule: constant
+        parameters: {value: ES}
         note: E-SET-CATCHES.3
       number_of_fish:
         rule: copy
         inputs:
           value: {field: count}
-      weight_processing_type:
-        status: pending
-        rule: catalogue_mapping
-        inputs:
-          value: {field: weightMeasureType}
-        parameters: {target: refs_biology.weight_measurements}
-        note: E-SET-CATCHES.4
-      weight_value_kg:
-        rule: copy
-        inputs:
-          value: {field: totalWeight}
-        note: E-SET-CATCHES.5
-      weight_estimation_method:
-        status: pending
-        rule: catalogue_mapping
-        inputs:
-          value: {field: weightMeasureMethod}
-        parameters: {target: refs_biology.weight_measurement_tools}
-        note: E-SET-CATCHES.6
+      weight_processing_type: {status: omitted, note: E-SET-CATCHES.4}
+      weight_value_kg: {status: omitted, note: E-SET-CATCHES.5}
+      weight_estimation_method: {status: omitted, note: E-SET-CATCHES.6}
   E-SET-CATCH-SPECIMENS:
     rows:
       status: pending
