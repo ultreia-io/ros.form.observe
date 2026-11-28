@@ -889,54 +889,16 @@ sheets:
       depredation_details_depredation_source: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.12}
       depredation_details_observed_predator: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.12}
   E-SET-TAG-DETAILS:
-    rows:
-      status: pending
-      rule: tag_rows
-      inputs:
-        records: {sheet: ll_observation.catch, within: ll_common.trip}
-      note: E-SET-TAG-DETAILS.1
+    rows: {status: omitted, note: E-SET-TAG-DETAILS.1}
     fields:
-      observed_trip_id:
-        rule: identity_from_cache
-      set_id:
-        rule: identity_from_cache
-        inputs:
-          source_id: {sheet: ll_observation.fishingSet, field: topiaId}
-      catch_id:
-        rule: identity
-        inputs:
-          value: {field: topiaId}
-        parameters: {key: catch}
-      specimen_id:
-        status: pending
-        rule: identity
-        inputs:
-          value: {field: topiaId}
-        parameters: {key: specimen}
-      release:
-        status: pending
-        rule: unresolved
-        inputs:
-          tag: {field: tagNumber}
-        note: E-SET-TAG-DETAILS.2
-      recovery:
-        status: pending
-        rule: unresolved
-        inputs:
-          tag: {field: tagNumber}
-        note: E-SET-TAG-DETAILS.2
-      type:
-        status: pending
-        rule: unresolved
-        inputs:
-          tag: {field: tagNumber}
-        note: E-SET-TAG-DETAILS.2
-      tag_id_1:
-        status: pending
-        rule: tag_identifier
-        inputs:
-          value: {field: tagNumber}
-        note: E-SET-TAG-DETAILS.3
-      tag_id_2: {status: unavailable}
-      finder_name: {status: unavailable}
-      finder_contact_details: {status: unavailable}
+      observed_trip_id: {status: omitted}
+      set_id: {status: omitted}
+      catch_id: {status: omitted}
+      specimen_id: {status: omitted}
+      release: {status: omitted}
+      recovery: {status: omitted}
+      type: {status: omitted}
+      tag_id_1: {status: omitted}
+      tag_id_2: {status: omitted}
+      finder_name: {status: omitted}
+      finder_contact_details: {status: omitted}
