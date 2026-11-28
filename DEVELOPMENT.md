@@ -18,7 +18,7 @@ The files organize functions in one package namespace. You do not source each fi
 | `ll-export-context.R`        | Register LL rules and prepare their inputs.  |
 | `export-runner.R`            | Prepare batches, extract trips and run exports. |
 | `export-rules.R`             | Implement rules shared by all gears.         |
-| `ll-export-rules.R`          | Implement the longline field rules.          |
+| `ll-export-rules.R`          | Implement the longline row and field rules.  |
 | `export-finalization.R`      | Apply the finalization rules in order.        |
 | `observe-constants.R`        | Define ObServe versions.                     |
 

@@ -475,19 +475,39 @@ blank in the nine saved trips.
 
 ### E-SET-BAITS.1 — Bait grouping
 
-Agree grouping by resolved species/condition and handling artificial bait.
+First map each ObServe bait composition to a ROS species and condition. Skip records
+with an unresolved species or condition and list them in a warning. Group the remaining
+records by set, ROS species and ROS condition. Write one row per group using the trip
+and set IDs from `E-SET` and the percentage from note .4. Every exported row has all
+mandatory fields filled.
 
 ### E-SET-BAITS.2 — Bait condition
 
-Defrosted does not establish whole/chopped. Fresh does not establish dead.
+For the demo, map ObServe `DEF` (defrosted) to ROS `OT` (Other). ObServe records
+that the bait was thawed. Whole versus chopped is unknown.
+
+Ask Emmanuel whether `OT` is the intended code for thawed bait with unknown preparation.
 
 ### E-SET-BAITS.3 — Bait species
 
-Explicit bait correspondence is still required. Artificial bait cannot populate a species code.
+Use the bait-species correspondence for `BIS` → `BIS`, `CLPH` and `CLPS` → `CLP`,
+`MAZ`, `MAZI` and `MAZL` → `MAX`, `SAX` → `SAX`, `SQU` → `SQU`, and `TUD` → `JAX`.
+
+Leave `DCC` (shortfin scad) and `OTHC` (other cephalopods) unresolved. Philippe's
+`MSD` identifies mackerel scad, and `SQU` covers squid. Ask Emmanuel how to report
+these records.
+
+Leave `ARS` (artificial squid) unresolved for now. Ask Emmanuel to add an
+**Artificial bait** entry to the ROS `bait_species` catalogue.
 
 ### E-SET-BAITS.4 — Bait proportion
 
-Confirm target-key grouping and proportion aggregation.
+Sum the original ObServe shares within each group. Keep them relative to all bait used
+in the set. When records are skipped, the difference from 100% shows the share left out.
+
+### E-SET-BAITS.5 — Bait dye colour
+
+Leave the optional field blank. ObServe's bait composition has no dye-colour field.
 
 ## E-SET-HAULING
 
