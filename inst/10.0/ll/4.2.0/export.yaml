@@ -559,8 +559,7 @@ sheets:
       hooks_and_terminal_devices_variations: {status: omitted, note: E-SET-HOOKS.4}
   E-SET-BAITS:
     rows:
-      status: pending
-      rule: composition_rows
+      rule: bait_composition_rows
       inputs:
         records: {sheet: ll_observation.baitsComposition, within: ll_common.trip}
       note: E-SET-BAITS.1
@@ -572,26 +571,22 @@ sheets:
         inputs:
           source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       bait_condition:
-        status: pending
-        rule: bait_condition
+        rule: grouped_bait_code
         inputs:
-          value: {field: baitSettingStatus}
+          value: {fields: [baitSettingStatus]}
         parameters: {target: refs_biology.bait_conditions}
         note: E-SET-BAITS.2
       bait_species:
-        status: pending
-        rule: bait_species
+        rule: grouped_bait_code
         inputs:
-          value: {field: baitType}
+          value: {fields: [baitType]}
         parameters: {target: refs_biology.bait_species}
         note: E-SET-BAITS.3
       bait_percentage:
-        status: pending
-        rule: copy
         inputs:
-          value: {field: proportion}
+          bait: {fields: [proportion]}
         note: E-SET-BAITS.4
-      bait_dye_colour: {status: unavailable}
+      bait_dye_colour: {status: omitted, note: E-SET-BAITS.5}
   E-SET-HAULING:
     rows:
       rule: each_set

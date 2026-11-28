@@ -35,6 +35,14 @@ mappings:
     source:
       table: common.species
       property: faocode
+  refs_biology.bait_conditions:
+    source:
+      table: ll_common.baitsettingstatus
+    file: correspondences/refs_biology.bait_conditions.csv
+  refs_biology.bait_species:
+    source:
+      table: ll_common.baittype
+    file: correspondences/refs_biology.bait_species.csv
   refs_biology.sex:
     source:
       table: common.sex
