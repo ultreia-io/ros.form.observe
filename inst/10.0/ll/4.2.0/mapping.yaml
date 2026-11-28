@@ -71,6 +71,14 @@ mappings:
     source:
       table: common.weightmeasuretype
     file: correspondences/refs_fishery.fish_processing_types.csv
+  refs_biology.individual_conditions:
+    source:
+      table: ll_common.healthstatus
+    file: correspondences/refs_biology.individual_conditions.csv
+  refs_biology.gear_interactions:
+    source:
+      table: ll_observation.hookposition
+    file: correspondences/refs_biology.gear_interactions.csv
   refs_biology.fate_types:
     source:
       table: ll_common.catchfate

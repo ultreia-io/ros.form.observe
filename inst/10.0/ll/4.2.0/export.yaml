@@ -823,7 +823,6 @@ sheets:
       depredation_details_observed_predator: {status: omitted, note: E-SET-CATCH-SPECIMENS.10}
   E-SET-CATCH-SPECIMENS-SSI:
     rows:
-      status: pending
       rule: ssi_rows
       inputs:
         records: {sheet: ll_observation.catch, within: ll_common.trip}
@@ -836,91 +835,59 @@ sheets:
         inputs:
           source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
-        rule: identity
+        rule: identity_from_cache
         inputs:
-          value: {field: topiaId}
-        parameters: {key: catch}
+          source_id: {field: topiaId}
       specimen_id:
-        status: pending
-        rule: identity
+        rule: identity_from_cache
         inputs:
-          value: {field: topiaId}
-        parameters: {key: specimen}
+          source_id: {field: topiaId}
       condition_at_capture:
-        status: pending
-        rule: health_condition
+        rule: catalogue_mapping
         inputs:
           value: {field: catchHealthStatus}
         parameters: {target: refs_biology.individual_conditions}
         note: E-SET-CATCH-SPECIMENS-SSI.2
       condition_at_release:
-        status: pending
-        rule: health_condition
         inputs:
           value: {field: discardHealthStatus}
-        parameters: {target: refs_biology.individual_conditions}
+          fate: {field: catchFate}
         note: E-SET-CATCH-SPECIMENS-SSI.2
       gear_interaction:
-        status: pending
-        rule: gear_interaction
         inputs:
           value: {field: hookPosition}
         note: E-SET-CATCH-SPECIMENS-SSI.3
       hook_type:
-        status: pending
-        rule: hook_type_size
         inputs:
           branchline_id: {field: branchline}
-        parameters: {target: refs_fishery.hook_and_terminal_devices, branchline_fields: [hookType, hookSize]}
+          branchlines: {sheet: ll_observation.branchline, fields: [topiaId, hookType, hookSize], within: ll_observation.fishingSet}
         note: E-SET-CATCH-SPECIMENS-SSI.4
-      bait_condition:
-        status: pending
-        rule: bait_condition
-        inputs:
-          branchline_id: {field: branchline}
-        parameters: {target: refs_biology.bait_conditions, branchline_fields: [baitSettingStatus, baitHaulingStatus]}
-        note: E-SET-CATCH-SPECIMENS-SSI.5
-      bait_type:
-        status: pending
-        rule: bait_type
-        inputs:
-          branchline_id: {field: branchline}
-        parameters: {target: refs_biology.bait_types, branchline_fields: [baitType]}
-        note: E-SET-CATCH-SPECIMENS-SSI.6
+      bait_condition: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.5}
+      bait_type: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.6}
       leader_material:
-        status: pending
-        rule: specimen_leader
         inputs:
           branchline_id: {field: branchline}
+          branchlines: {sheet: ll_observation.branchline, fields: [topiaId, tracelineType], within: ll_observation.fishingSet}
           compositions: {sheet: ll_observation.branchlinesComposition, field: tracelineType, within: ll_observation.fishingSet}
-        parameters: {target: refs_fishery.line_material_types, branchline_fields: [tracelineType], allow_set_fallback: false}
         note: E-SET-CATCH-SPECIMENS-SSI.7
-      leader_diameter_mm: {status: unavailable}
-      dehooker_device: {status: unavailable}
-      light_attached: {status: unavailable}
-      brought_onboard: {status: unavailable}
-      handling_method: {status: unavailable}
-      revival: {status: unavailable}
-      photo_id:
-        status: pending
-        rule: photo_reference
-        inputs:
-          value: {field: photoReferences}
-        note: E-SET-CATCH-SPECIMENS-SSI.8
-      depredation_details_depredation_source:
-        status: pending
-        rule: predator_class
-        inputs:
-          predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
-        parameters: {target: refs_biology.depredation_sources}
+      leader_diameter_mm: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.7}
+      dehooker_device: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.8}
+      light_attached:
+        rule: constant
+        parameters: {value: NAV}
         note: E-SET-CATCH-SPECIMENS-SSI.9
-      depredation_details_observed_predator:
-        status: pending
-        rule: predator_species
+      brought_onboard:
         inputs:
-          predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
-        parameters: {target: refs_biology.predator_species}
+          fate: {field: catchFate}
         note: E-SET-CATCH-SPECIMENS-SSI.10
+      handling_method: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.8}
+      revival:
+        rule: constant
+        parameters: {value: NAV}
+        note: E-SET-CATCH-SPECIMENS-SSI.9
+      photo_id: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.11}
+      depredation_details_depredation_source: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.12}
+      depredation_details_observed_predator: {status: omitted, note: E-SET-CATCH-SPECIMENS-SSI.12}
   E-SET-TAG-DETAILS:
     rows:
       status: pending
