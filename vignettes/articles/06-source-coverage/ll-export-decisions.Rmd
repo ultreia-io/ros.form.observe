@@ -566,28 +566,54 @@ Confirm event semantics and actual observation. False defaults do not establish 
 
 ### E-SET-CATCHES.1 — Fate type
 
-Review retained/discarded correspondences. Escaped catches remain unresolved.
+Map ObServe `RET` (retained) to ROS `RE`. Map `DIS` (discarded) and `ESC` (escaped)
+to ROS `DI`. The detailed fate field distinguishes escaped catches.
 
 ### E-SET-CATCHES.2 — Fate code
 
-Broad fate does not establish a discard reason or sale. Detailed reason source is unresolved.
+Use `ES` for a recorded escape (`ESC`). Use `UN` when ObServe records retained
+(`RET`) or discarded (`DIS`) without giving a reason. Check the pair of fate type
+from note .1 and detailed code in the ROS Fates catalogue.
 
 ### E-SET-CATCHES.3 — Sampling method
 
-Acquisition mode and observation programme do not establish exhaustive or sampled catch estimation.
+For the demo, use `ES` (Exhaustive sampling) as an assumption, as Philippe did.
+ObServe records how the catch was entered without recording how its total was estimated.
+
+Ask Emmanuel whether IOTC can add an **Unknown** entry to the Sampling Methods for
+Catch Estimation code list for catches whose estimation method was unrecorded.
 
 ### E-SET-CATCHES.4 — Weight processing
 
-Use the E-SET-CATCHES target binding. Review the initial whole/gutted/headed-and-gutted
-correspondences.
+Leave the processing type blank until IRD confirms the correspondence for the recorded
+whole, gutted and headed-and-gutted categories.
 
 ### E-SET-CATCHES.5 — Grouped catch weight
 
-This is the grouped catch total. Do not distribute it into specimen weights.
+Leave the weight blank until IRD confirms how the grouped catch totals were recorded.
 
 ### E-SET-CATCHES.6 — Weight estimation method
 
-Review the recorded Unknown method correspondence. Never use it for missing input.
+Leave the estimation method blank until IRD confirms how the weights were determined
+and how to map the recorded methods.
+
+### E-SET-CATCHES.7 — Catch species
+
+Use the recorded FAO species code when it exists in the ROS species catalogue. For the
+demo, use `BIL` for `BIL*` (unidentified marlin), `BRA` for `IQV` (bigtooth
+pomfret), and `OMZ` for `OFJ` (neon flying squid) when the recorded code is absent.
+Write one row per ObServe catch with a resolved species. Skip catches with an
+unresolved species and report their catch IDs and source codes in a warning. This
+leaves out the three catches recorded as `XXX*` (unknown species).
+
+Ask Emmanuel whether IOTC can add `IQV` and `OFJ` to the ROS catalogue so the exporter
+can preserve the species identified in ObServe.
+
+### E-SET-CATCHES.8 — Catch identifier
+
+Within each set, order the selected catches by their ObServe `topiaId` and assign
+four-digit IDs starting at `0001`. Number the exported catches after filtering, so
+skipped catches leave no gaps. Cache each ROS ID under its ObServe catch ID.
 
 ## E-SET-CATCH-SPECIMENS
 
