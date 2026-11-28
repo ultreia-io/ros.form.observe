@@ -78,8 +78,8 @@ The vessel and observer IOTC IDs are needed before constructing the final trip I
 
 ### V-INFO.2 — Flag or chartering state
 
-Map the recorded ObServe vessel flag through the existing country mapping. Use `FRA` for French-flagged
-vessels based in Réunion. Reporting a chartering state requires an explicit source for it.
+Use the country correspondence for the recorded ObServe vessel flag, including for vessels
+based in an overseas territory. A chartering state requires an explicit source.
 
 Ask the IOTC why the ROS Countries list includes both `FRA` and `REU`, and how it expects those codes
 to be used in V-INFO and META for French-flagged vessels based in Réunion.
@@ -96,7 +96,7 @@ Leave licensed target species blank for the RAV consolidation pass.
 ### V-INFO.5 — Main fishing gear
 
 Supply the ROS code for the gear used on the selected trips as `main_fishing_gear` in
-`export-runner.yaml`. The saved batch uses `DL` (Drifting longlines).
+`export-runner.yaml`.
 
 Check whether ObServe can provide a reliable source for this field or whether RAV synchronization can
 supply it. If the RAV lists several authorised gear types for a vessel, check how to identify the main
@@ -122,10 +122,10 @@ the corresponding port is unresolved.
 
 ### V-TRIP.2 — Port
 
-For departure and return, read the linked ObServe harbour LOCODE. Replace its two-letter country
-prefix with the matching ROS country code and look up the resulting port code. For example,
-`REREU` becomes `REUREU`. The port correspondence maps ObServe `REPD2` (Pointe des Galets) to
-ROS `REUPDG`.
+For departure and return, read the linked ObServe harbour LOCODE. Replace its two-letter
+country prefix with the matching ROS country code and look up the resulting port code. Use
+the port correspondence if the lookup is unresolved. Record unresolved ports in the export
+findings.
 
 ### V-TRIP.3 — Coordinates
 
@@ -185,8 +185,7 @@ Report `TRUE` when at least one set has `shooterUsed = TRUE` or records ObServe 
 `13` (Line shooter). Report `NAV` otherwise. The ObServe flag records use and defaults to
 `FALSE`. These entries leave it unknown whether a shooter was aboard.
 
-Philippe exports `FALSE` for every trip. The 2025 review found 21 positive use flags. All 86
-flags in the nine saved trips are false and none of the sets records mitigation code `13`.
+Philippe exports `FALSE` for every trip.
 
 ### G-GENERAL.2 — Line hauler
 
@@ -197,8 +196,8 @@ line-hauler entry. Philippe exports a fixed `TRUE` for every trip.
 ### G-GENERAL.3 — Bait-casting machine
 
 Report `TRUE` when at least one set records ObServe mitigation code `14` (Bait-casting machine).
-Report `NAV` otherwise because equipment availability is unrecorded. The nine saved trips have no
-selected mitigation entries. Philippe exports a fixed `FALSE` for every trip.
+Report `NAV` otherwise because equipment availability is unrecorded. Philippe exports
+a fixed `FALSE` for every trip.
 
 ## G-CONFIG-BRANCHLINES
 
@@ -225,7 +224,7 @@ type, maximum streamer length, streamer count and attachment height need separat
 
 ## E-SET
 
-On `E-SET`, pad the ObServe fishing set's `number` to four digits, for example `0007`.
+On `E-SET`, pad the ObServe fishing set's `number` to four digits.
 Cache the ROS set ID under the source set's `topiaId` for the current trip. Child sheets
 follow their ObServe parent links to that set and read the cached ROS ID.
 
@@ -245,18 +244,15 @@ or its speed was unrecorded.
 
 ### E-SET.3 — Mainline material
 
-Map ObServe `lineType` using the existing ROS line-material correspondence. For example, `MON`
-maps to `NL` (monofilament nylon).
+Use the line-material correspondence for ObServe `lineType`. Leave unmapped materials blank
+and record them in the export findings.
 
-Leave Polyvinyl (`PV`) blank and report the source value for review. ObServe uses `CREM` as its
-home ID, and ROS distinguishes monofilament Cremona (`CR`) from multifilament Cremona (`MC`).
-Confirm which material the ObServe entry represents before adding a correspondence.
+Confirm the ROS equivalent for the ObServe Polyvinyl entry.
 
 ### E-SET.4 — Mainline length
 
-ObServe records `totalLineLength` on logbook sets. The observation sets used by this
-export have no recorded mainline length. Leave the value and unit blank until an
-estimation method is agreed.
+ObServe records `totalLineLength` in the logbook. Leave the value and unit blank until
+an estimation method for observed sets is agreed.
 
 ### E-SET.5 — Branchline clip-on time
 
@@ -353,14 +349,13 @@ type and a colour. Report missing or unmapped categories for review.
 
 ### E-SET-LIGHTS.2 — Light type
 
-Map chemical lights (`CH`) to `CL` and electric lights (`EL`) to `EL`. Map a mix of
-chemical and electric lights (`MX`) to `OT`, as Philippe did. Keep the mixture's total
-on one row.
+Use the light-type correspondence. Keep the total recorded for mixed light types on
+one row.
 
 ### E-SET-LIGHTS.3 — Light colour
 
-Use the ROS light-colour correspondence. Map various colours (`VAR`) to `OT`, as
-Philippe did. The recorded count applies to the combined colours.
+Use the light-colour correspondence. The recorded count applies to the combined colours
+when several colours are recorded together.
 
 ### E-SET-LIGHTS.4 — Light count
 
@@ -432,15 +427,12 @@ compositions, the warning in note .9 already lists the matching IDs.
 
 ### E-SET-MITIGATION-MEASURES.11 — Other mitigation measures
 
-Map ObServe mitigation codes `04` and `07` to ROS `AA` (Active acoustic deterrents).
-Map `01`, `02`, `03`, `05`, `06`, `09`, `12` and `15` to `OT` (Others).
-Codes `08`, `10`, `11`, `13` and `14` are covered by dedicated ROS fields.
-Write each mapped code once, with `AA` before `OT`, and report any unmapped recorded
-types for review.
+Use the correspondence for additional mitigation measures. Leave measures covered by
+dedicated ROS fields out of these slots. Write each mapped code once, with active acoustic
+deterrents before other measures. Record unmapped measures in the export findings.
 
-Leave unused slots blank. An empty ObServe selection gives no evidence that no other
-measure was used. The ROS LL 4.2.0 model marks all four slots mandatory, so these
-blanks are reported as missing values.
+Leave unused slots blank. If this sheet is enabled, unused mandatory slots produce
+missing-value findings.
 
 ## E-SET-HOOKS
 
@@ -451,11 +443,9 @@ from `E-SET`.
 
 ### E-SET-HOOKS.2 — Hook type
 
-Combine the recorded hook family and size, and use only codes listed in the ROS
-Hook and Terminal Devices catalogue. Skip compositions with missing, unknown or
-unsupported values and report them in a warning, including when a set has no
-exportable hook rows. Trap-line remains unmapped until its equivalence to ROS
-`TLL` is confirmed.
+Use the correspondence for the recorded hook type and size against the ROS Hook and
+Terminal Devices catalogue. Record omitted hook compositions in the export findings.
+Confirm the ROS equivalent for trap-line hooks.
 
 Improve this conversion once the IOTC Hook and Terminal Devices catalogue provides
 separate fields for hook type and size. Discuss adding those fields with IOTC so
@@ -468,37 +458,30 @@ of the exported hooks when part of the composition could not be mapped.
 
 ### E-SET-HOOKS.4 — Hook variations
 
-Leave the field blank. ObServe can record the hook offset in degrees. All offsets are
-blank in the nine saved trips.
+Leave the field blank. ObServe can record the hook offset in degrees.
 
 ## E-SET-BAITS
 
 ### E-SET-BAITS.1 — Bait grouping
 
 First map each ObServe bait composition to a ROS species and condition. Skip records
-with an unresolved species or condition and list them in a warning. Group the remaining
+with an unresolved species or condition and record them in the export findings. Group the remaining
 records by set, ROS species and ROS condition. Write one row per group using the trip
 and set IDs from `E-SET` and the percentage from note .4. Every exported row has all
 mandatory fields filled.
 
 ### E-SET-BAITS.2 — Bait condition
 
-For the demo, map ObServe `DEF` (defrosted) to ROS `OT` (Other). ObServe records
-that the bait was thawed. Whole versus chopped is unknown.
-
-Ask Emmanuel whether `OT` is the intended code for thawed bait with unknown preparation.
+Use the bait-condition correspondence. Ask Emmanuel how to report thawed bait when
+its preparation is unknown.
 
 ### E-SET-BAITS.3 — Bait species
 
-Use the bait-species correspondence for `BIS` → `BIS`, `CLPH` and `CLPS` → `CLP`,
-`MAZ`, `MAZI` and `MAZL` → `MAX`, `SAX` → `SAX`, `SQU` → `SQU`, and `TUD` → `JAX`.
+Use the bait-species correspondence. Record omitted bait compositions in the export
+findings.
 
-Leave `DCC` (shortfin scad) and `OTHC` (other cephalopods) unresolved. Philippe's
-`MSD` identifies mackerel scad, and `SQU` covers squid. Ask Emmanuel how to report
-these records.
-
-Leave `ARS` (artificial squid) unresolved for now. Ask Emmanuel to add an
-**Artificial bait** entry to the ROS `bait_species` catalogue.
+Ask Emmanuel how to report shortfin scad and other cephalopods, and whether IOTC can add
+an **Artificial bait** entry to the ROS `bait_species` catalogue.
 
 ### E-SET-BAITS.4 — Bait proportion
 
@@ -527,9 +510,9 @@ it was used. Export the ROS Logical Responses code `NAV` (Not available).
 
 ### E-SET-HAULING.3 — Observed branchlines and hooks
 
-For the demo, copy ObServe's `totalHooksCount` into both counts, as Philippe did.
-It measures hooks deployed. The demo assumes one hook per branchline, that all
-deployed hooks were retrieved, and that the observer saw every branchline hauled.
+Copy ObServe's `totalHooksCount` into both counts, as Philippe did. This uses the
+number of deployed hooks and assumes one hook per branchline, that all deployed hooks
+were retrieved, and that the observer saw every branchline hauled.
 
 Ask Emmanuel how to report these counts when actual hauling coverage is unavailable.
 
@@ -540,8 +523,8 @@ Leave all five offal fields blank.
 
 ### E-SET-HAULING.5 — Sampling protocol
 
-ObServe does not record the hauling sampling protocol. For the demo, use `ES`
-(Exhaustive sampling) as an assumption, as Philippe did.
+Set the hauling sampling protocol to `ES` (exhaustive sampling), as in Philippe's
+export. This is an assumption when the hauling sampling protocol is unrecorded.
 
 Ask IOTC to add an **Unknown** entry to the Sampling Protocols code list if the
 field stays mandatory, or to make the field optional and keep the current code list.
@@ -550,7 +533,7 @@ field stays mandatory, or to make the field optional and keep the current code l
 
 ### E-SET-HAULING-BITEOFFS.1 — Observed bite-off events
 
-Leave this sheet empty for the demo. ObServe's `hookLost` and `traceCutOff` flags
+Leave this sheet empty. ObServe's `hookLost` and `traceCutOff` flags
 record lost hooks and cut traces. They give no cause and no confirmation that the
 event was observed during hauling, as ROS requires for a bite-off.
 
@@ -566,19 +549,17 @@ Confirm event semantics and actual observation. False defaults do not establish 
 
 ### E-SET-CATCHES.1 — Fate type
 
-Map ObServe `RET` (retained) to ROS `RE`. Map `DIS` (discarded) and `ESC` (escaped)
-to ROS `DI`. The detailed fate field distinguishes escaped catches.
+Use the configured correspondence to map the ObServe catch fate to the ROS fate type.
 
 ### E-SET-CATCHES.2 — Fate code
 
-Use `ES` for a recorded escape (`ESC`). Use `UN` when ObServe records retained
-(`RET`) or discarded (`DIS`) without giving a reason. Check the pair of fate type
-from note .1 and detailed code in the ROS Fates catalogue.
+Use the detailed fate correspondence. Check that the fate type and detailed code form a
+valid pair in the ROS Fates catalogue.
 
 ### E-SET-CATCHES.3 — Sampling method
 
-For the demo, use `ES` (Exhaustive sampling) as an assumption, as Philippe did.
-ObServe records how the catch was entered without recording how its total was estimated.
+Set `sampling_method` to `ES` (exhaustive sampling), as in Philippe's export.
+This is an assumption for catches whose estimation method is unrecorded.
 
 Ask Emmanuel whether IOTC can add an **Unknown** entry to the Sampling Methods for
 Catch Estimation code list for catches whose estimation method was unrecorded.
@@ -599,15 +580,11 @@ and how to map the recorded methods.
 
 ### E-SET-CATCHES.7 — Catch species
 
-Use the recorded FAO species code when it exists in the ROS species catalogue. For the
-demo, use `BIL` for `BIL*` (unidentified marlin), `BRA` for `IQV` (bigtooth
-pomfret), and `OMZ` for `OFJ` (neon flying squid) when the recorded code is absent.
-Write one row per ObServe catch with a resolved species. Skip catches with an
-unresolved species and report their catch IDs and source codes in a warning. This
-leaves out the three catches recorded as `XXX*` (unknown species).
+Match the recorded FAO species code against the ROS species catalogue and apply the
+configured correspondences where needed. Write one row per catch with a resolved species.
+Record omitted catches and their source species codes in the export findings.
 
-Ask Emmanuel whether IOTC can add `IQV` and `OFJ` to the ROS catalogue so the exporter
-can preserve the species identified in ObServe.
+Ask Emmanuel whether IOTC can add missing species identified in ObServe to the ROS catalogue.
 
 ### E-SET-CATCHES.8 — Catch identifier
 
@@ -619,46 +596,77 @@ skipped catches leave no gaps. Cache each ROS ID under its ObServe catch ID.
 
 ### E-SET-CATCH-SPECIMENS.1 — Specimen identity
 
-One row per actual animal, not per measurement. Count expansion is forbidden.
+Export one specimen row per individually recorded ObServe catch with at least one recorded
+length and a parent row in `E-SET-CATCHES`. Reuse the exported trip, set and catch IDs and
+assign specimen ID `0001`. Cache it under the ObServe catch's `topiaId` when
+writing the specimen row. Multiple measurements still yield one specimen row.
 
 ### E-SET-CATCH-SPECIMENS.2 — Sampling period
 
-Recording a measurement does not establish line-hauling observation. No LH default.
+Set `sampling_period` to `LH` (line hauling observation), as in Philippe's export.
+This is an assumption. Ask IRD whether specimens were sampled during line hauling (`LH`)
+or during biometric sampling (`BS`).
 
 ### E-SET-CATCH-SPECIMENS.3 — Sampling method
 
-No established sampling design. No RM default.
+Set `sampling_method` to `RM` (systematic random sampling across mixed species), as in
+Philippe's export. This is an assumption. Ask IRD how specimens were selected for measurement.
 
 ### E-SET-CATCH-SPECIMENS.4 — Length measurement slots
 
-Share slot ordering across type/value/tool. Agree type correspondence and units. More than two
-lengths needs a diagnostic and selection policy.
+Fill up to two length slots in ObServe measurement ID order. Use the type, value and tool
+from the same measurement for each slot. Round values down to whole centimetres and use
+`UN` for tools recorded as unknown.
+
+Record omitted ObServe measurements in the export findings.
 
 ### E-SET-CATCH-SPECIMENS.5 — Specimen weight
 
-Agree individual identity and multiple-weight selection. Keep processing, value and method from the
-same measurement.
+Copy the recorded weight in kilograms when there is exactly one weight measurement.
+Use the processing type and measurement method from that same record and apply the
+correspondences. Leave unresolved codes blank and record them in the export findings.
+
+If several weights are recorded for one specimen, leave all weight fields blank and
+record the measurements in one finding. Leave the fields blank when no weight was recorded.
 
 ### E-SET-CATCH-SPECIMENS.6 — Sex
 
-Review the initial sex correspondences and agree how to handle `Not available`.
+Apply the sex correspondence to the recorded ObServe value. Leave the field blank when
+the value is missing or unmapped. Record unmapped values in the export findings.
 
 ### E-SET-CATCH-SPECIMENS.7 — Maturity
 
-Establish source scale and biological equivalences. Numeric equality is insufficient.
+Leave `maturity_scale` and `maturity_stage` blank pending agreement on the correspondences.
+
+- Ask IRD which scale the numeric stages and ranges use, what they mean, and whether the
+  definitions vary by species or sex.
+- Ask IOTC whether the ICES `WKASMSF 2018` scale can be reported and how its named stages
+  should map to the ROS maturity stages.
 
 ### E-SET-CATCH-SPECIMENS.8 — Biological samples
 
-Free-text sample references do not establish material, preservation or destination. No parser is
-agreed.
+Leave the sample type, preservation method and destination blank. ObServe records the
+sample reference on the catch.
+
+Ask IRD whether those references link to a sample inventory that records the material
+collected, how it was preserved and where it was sent or stored.
 
 ### E-SET-CATCH-SPECIMENS.9 — Depredation source
 
-Several predators can occur. Classification/combination/priority rules are not agreed.
+Leave the source blank when ObServe records no depredation. Use `UN` (Unknown) when
+depredation is recorded without a linked predator. Apply the predator correspondence
+and fill the source when every recorded predator resolves to the same ROS category.
+Leave the source blank and list the predator entries in the export findings when
+the categories differ or a correspondence is missing.
+
+Ask IOTC whether `SW` applies when ObServe records both sharks and toothed whales.
 
 ### E-SET-CATCH-SPECIMENS.10 — Observed predator
 
-A single target field cannot silently select one of several predators.
+Leave `observed_predator` blank until the observation and reporting rules are confirmed.
+
+- Ask IRD whether the predators linked to a catch in ObServe were directly observed.
+- Ask IOTC how to report several directly observed predators for a single specimen.
 
 ## E-SET-CATCH-SPECIMENS-SSI
 
