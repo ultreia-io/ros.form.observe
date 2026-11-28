@@ -131,3 +131,42 @@ test_that("hook rows use actual sizes and group only within a set", {
   expect_length(empty_selection$groups, 0L)
   expect_identical(empty_selection$status, "warning")
 })
+
+test_that("catch fate codes are checked against the resolved fate type", {
+  observe_fates <- form.references::reference_index(data.frame(
+    topiaid = c("escaped", "retained", "discarded"), code = c("ESC", "RET", "DIS")),
+    "topiaid", ignore_case = FALSE)
+  ros_fates <- form.references::reference_index(data.frame(
+    type_of_fate_code = c("DI", "DI", "RE"), code = c("ES", "UN", "UN")), "code")
+  context <- list(resources = list(
+    observe_references = list("code_lists/ll_common.catchfate/topiaid" = observe_fates),
+    ros_references = list("code_lists/refs_biology.fates/code" = ros_fates)))
+  rule <- get_ll_export_field_rules()$fate_code
+
+  context$target_row <- list(fate_type = "DI")
+  expect_identical(rule(list(fate = "escaped"), context, NULL), "ES")
+  expect_identical(rule(list(fate = "discarded"), context, NULL), "UN")
+
+  context$target_row$fate_type <- "RE"
+  expect_identical(rule(list(fate = "retained"), context, NULL), "UN")
+  result <- rule(list(fate = "escaped"), context, NULL)
+  expect_identical(result$status, "unresolved")
+  expect_identical(result$details, list(observe_fate = "ESC", fate_type = "RE", fate_code = "ES"))
+})
+
+test_that("catch IDs start at one for each set and survive input reordering", {
+  catches <- data.frame(
+    fishingSet = c("set-1", "set-2", "set-1"),
+    topiaId = c("catch-b", "catch-c", "catch-a")
+  )
+  assign_ids <- function(records) {
+    context <- list(field = "catch_id", identity_cache = new.env(parent = emptyenv()))
+    cache_catch_ids(records, context, NULL)
+    vapply(catches$topiaId, function(id) {
+      form.tools::export_identity_cache_read(list(source_id = id), context, NULL)
+    }, character(1), USE.NAMES = FALSE)
+  }
+  expected <- c("0002", "0001", "0001")
+  expect_identical(assign_ids(catches), expected)
+  expect_identical(assign_ids(catches[c(3L, 1L, 2L), ]), expected)
+})
