@@ -720,10 +720,10 @@ sheets:
       weight_estimation_method: {status: omitted, note: E-SET-CATCHES.6}
   E-SET-CATCH-SPECIMENS:
     rows:
-      status: pending
       rule: specimen_rows
       inputs:
         records: {sheet: ll_observation.catch, within: ll_common.trip}
+        measurements: {sheet: ll_observation.sizeMeasure, fields: [catch, size], within: ll_common.trip}
       note: E-SET-CATCH-SPECIMENS.1
     fields:
       observed_trip_id:
@@ -733,146 +733,94 @@ sheets:
         inputs:
           source_id: {sheet: ll_observation.fishingSet, field: topiaId}
       catch_id:
-        rule: identity
+        rule: identity_from_cache
         inputs:
-          value: {field: topiaId}
-        parameters: {key: catch}
+          source_id: {field: topiaId}
       specimen_id:
-        status: pending
-        rule: identity
+        rule: constant_to_cache
         inputs:
-          value: {field: topiaId}
-        parameters: {key: specimen}
+          source_id: {field: topiaId}
+        parameters: {value: "0001"}
       sampling_period:
-        status: pending
-        rule: unresolved
-        inputs:
-          acquisition: {field: acquisitionMode}
-          method: {sheet: ll_common.trip, field: observationMethod}
+        rule: constant
+        parameters: {value: LH}
         note: E-SET-CATCH-SPECIMENS.2
       sampling_method:
-        status: pending
-        rule: unresolved
-        inputs:
-          acquisition: {field: acquisitionMode}
-          method: {sheet: ll_common.trip, field: observationMethod}
+        rule: constant
+        parameters: {value: RM}
         note: E-SET-CATCH-SPECIMENS.3
       length_1_type:
-        status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 1, component: type}
         note: E-SET-CATCH-SPECIMENS.4
       length_1_value_cm:
-        status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 1, component: value_cm}
         note: E-SET-CATCH-SPECIMENS.4
       length_1_measuring_tool:
-        status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 1, component: measuring_tool}
         note: E-SET-CATCH-SPECIMENS.4
       length_2_type:
-        status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 2, component: type}
         note: E-SET-CATCH-SPECIMENS.4
       length_2_value_cm:
-        status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 2, component: value_cm}
         note: E-SET-CATCH-SPECIMENS.4
       length_2_measuring_tool:
-        status: pending
         rule: length_component
         inputs:
           measures: {sheet: ll_observation.sizeMeasure, fields: [topiaId, sizeMeasureType, size, sizeMeasureMethod], within: ll_observation.catch}
         parameters: {slot: 2, component: measuring_tool}
         note: E-SET-CATCH-SPECIMENS.4
       weight_processing_type:
-        status: pending
         rule: weight_component
         inputs:
           measures: {sheet: ll_observation.weightMeasure, fields: [topiaId, weight, weightMeasureType, weightMeasureMethod], within: ll_observation.catch}
         parameters: {component: weight_processing_type}
         note: E-SET-CATCH-SPECIMENS.5
       weight_value_kg:
-        status: pending
         rule: weight_component
         inputs:
           measures: {sheet: ll_observation.weightMeasure, fields: [topiaId, weight, weightMeasureType, weightMeasureMethod], within: ll_observation.catch}
         parameters: {component: weight_value_kg}
         note: E-SET-CATCH-SPECIMENS.5
       weight_estimation_method:
-        status: pending
         rule: weight_component
         inputs:
           measures: {sheet: ll_observation.weightMeasure, fields: [topiaId, weight, weightMeasureType, weightMeasureMethod], within: ll_observation.catch}
         parameters: {component: weight_estimation_method}
         note: E-SET-CATCH-SPECIMENS.5
       sex:
-        status: pending
         rule: catalogue_mapping
         inputs:
           value: {field: sex}
         parameters: {target: refs_biology.sex}
         note: E-SET-CATCH-SPECIMENS.6
-      maturity_scale:
-        status: pending
-        rule: maturity
-        inputs:
-          animal: {fields: [maturityStatus, species, sex]}
-        parameters: {component: maturity_scale}
-        note: E-SET-CATCH-SPECIMENS.7
-      maturity_stage:
-        status: pending
-        rule: maturity
-        inputs:
-          animal: {fields: [maturityStatus, species, sex]}
-        parameters: {component: maturity_stage}
-        note: E-SET-CATCH-SPECIMENS.7
-      sample_collected_type:
-        status: pending
-        rule: unresolved
-        inputs:
-          samples: {field: sampleReferences}
-        note: E-SET-CATCH-SPECIMENS.8
-      sample_collected_preservation_method:
-        status: pending
-        rule: unresolved
-        inputs:
-          samples: {field: sampleReferences}
-        note: E-SET-CATCH-SPECIMENS.8
-      sample_collected_destination:
-        status: pending
-        rule: unresolved
-        inputs:
-          samples: {field: sampleReferences}
-        note: E-SET-CATCH-SPECIMENS.8
+      maturity_scale: {status: omitted, note: E-SET-CATCH-SPECIMENS.7}
+      maturity_stage: {status: omitted, note: E-SET-CATCH-SPECIMENS.7}
+      sample_collected_type: {status: omitted, note: E-SET-CATCH-SPECIMENS.8}
+      sample_collected_preservation_method: {status: omitted, note: E-SET-CATCH-SPECIMENS.8}
+      sample_collected_destination: {status: omitted, note: E-SET-CATCH-SPECIMENS.8}
       depredation_details_depredation_source:
-        status: pending
         rule: predator_class
         inputs:
+          depredated: {field: depredated}
           predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
-        parameters: {target: refs_biology.depredation_sources}
         note: E-SET-CATCH-SPECIMENS.9
-      depredation_details_observed_predator:
-        status: pending
-        rule: predator_species
-        inputs:
-          predators: {sheet: ll_observation.catch_predator, field: species, within: ll_observation.catch}
-        parameters: {target: refs_biology.predator_species}
-        note: E-SET-CATCH-SPECIMENS.10
+      depredation_details_observed_predator: {status: omitted, note: E-SET-CATCH-SPECIMENS.10}
   E-SET-CATCH-SPECIMENS-SSI:
     rows:
       status: pending
