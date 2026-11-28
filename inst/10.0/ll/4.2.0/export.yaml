@@ -589,9 +589,10 @@ sheets:
       bait_dye_colour: {status: omitted, note: E-SET-BAITS.5}
   E-SET-HAULING:
     rows:
-      rule: each_set
+      rule: each_related_row
       inputs:
         records: {sheet: ll_observation.fishingSet, within: ll_common.trip}
+      note: E-SET-HAULING.1
     fields:
       observed_trip_id:
         rule: identity_from_cache
@@ -600,11 +601,9 @@ sheets:
         inputs:
           source_id: {field: topiaId}
       start_hauling_date_time:
-        status: pending
-        rule: timestamp
+        rule: copy
         inputs:
           value: {field: haulingStartTimeStamp}
-        parameters: {timezone: null}
         note: E-SET-HAULING.1
       start_hauling_position_latitude:
         rule: copy
@@ -615,11 +614,9 @@ sheets:
         inputs:
           value: {field: haulingStartLongitude}
       end_hauling_date_time:
-        status: pending
-        rule: timestamp
+        rule: copy
         inputs:
           value: {field: haulingEndTimeStamp}
-        parameters: {timezone: null}
         note: E-SET-HAULING.1
       end_hauling_position_latitude:
         rule: copy
@@ -629,32 +626,29 @@ sheets:
         rule: copy
         inputs:
           value: {field: haulingEndLongitude}
-      offal_management: {status: unavailable}
-      positions_of_offal_disposal_position_1: {status: unavailable}
-      positions_of_offal_disposal_position_2: {status: unavailable}
-      positions_of_offal_disposal_position_3: {status: unavailable}
-      positions_of_offal_disposal_position_4: {status: unavailable}
+      offal_management: {status: omitted, note: E-SET-HAULING.4}
+      positions_of_offal_disposal_position_1: {status: omitted, note: E-SET-HAULING.4}
+      positions_of_offal_disposal_position_2: {status: omitted, note: E-SET-HAULING.4}
+      positions_of_offal_disposal_position_3: {status: omitted, note: E-SET-HAULING.4}
+      positions_of_offal_disposal_position_4: {status: omitted, note: E-SET-HAULING.4}
       bird_scaring_device_at_hauler:
-        status: pending
-        rule: unresolved
-        inputs:
-          measures: {sheet: ll_observation.fishingSet_mitigationType, field: mitigationType, within: ll_observation.fishingSet}
+        rule: constant
+        parameters: {value: NAV}
         note: E-SET-HAULING.2
       number_branchline_haulings_observed:
-        status: pending
-        rule: unresolved
+        rule: copy
         inputs:
-          deployed: {field: totalHooksCount}
-          branchlines: {sheet: ll_observation.branchline, field: topiaId, within: ll_observation.fishingSet}
+          value: {field: totalHooksCount}
         note: E-SET-HAULING.3
       number_of_hooks_retrieved_during_observation:
-        status: pending
-        rule: unresolved
+        rule: copy
         inputs:
-          deployed: {field: totalHooksCount}
-          branchlines: {sheet: ll_observation.branchline, field: topiaId, within: ll_observation.fishingSet}
+          value: {field: totalHooksCount}
         note: E-SET-HAULING.3
-      sampling_protocol: {status: unavailable}
+      sampling_protocol:
+        rule: constant
+        parameters: {value: ES}
+        note: E-SET-HAULING.5
   E-SET-HAULING-BITEOFFS:
     rows:
       status: pending
