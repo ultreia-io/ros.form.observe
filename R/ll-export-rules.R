@@ -1,14 +1,67 @@
-# Internal helpers ----------------------------------------------------------
+# Row rules ------------------------------------------------------------------
 
 #' Select sets with a positive recorded light count
 #' @param inputs Set records with lights per basket and total baskets.
 #' @param context,parameters Arguments supplied by the export engine.
 #' @return One source row index per selected set.
 #' @keywords internal
-select_sets_with_lights <- function(inputs, context, parameters) {
+row_select_sets_with_lights <- function(inputs, context, parameters) {
   sets <- inputs$records
   as.list(which(sets$lightsticksPerBasketCount > 0L & sets$totalBasketsCount > 0L))
 }
+
+#' Group hook compositions by fishing set and ROS hook code
+#' @param inputs ObServe hook composition records for the trip.
+#' @param context Rule context with prepared hook reference lookups.
+#' @param parameters Arguments supplied by the export engine.
+#' @return Row groups and, when needed, a warning listing skipped compositions.
+#' @keywords internal
+row_group_hook_compositions <- function(inputs, context, parameters) {
+  hooks <- inputs$records
+  if (!nrow(hooks)) return(list())
+
+  resolved <- resolve_hook_codes(hooks, context$resources)
+  kept <- which(!is.na(resolved$code))
+  groups <- split(kept, list(hooks$fishingSet[kept], resolved$code[kept]), drop = TRUE)
+  skipped <- is.na(resolved$code)
+  if (!any(skipped)) return(groups)
+
+  details <- data.frame(hooks[skipped, c("fishingSet", "topiaId", "proportion"), drop = FALSE],
+    resolved[skipped, c("type", "size", "reason"), drop = FALSE], row.names = NULL)
+  list(status = EXPORT_RESULT_STATUS_WARNING, groups = groups,
+    message = "Some hook compositions have missing or unsupported types or sizes.",
+    details = list(compositions = details))
+}
+
+#' Group bait compositions by set, ROS species and ROS condition
+#' @param inputs ObServe bait composition records for the trip.
+#' @param context Rule context with the prepared bait correspondences.
+#' @param parameters Arguments supplied by the export engine.
+#' @return Row groups and, when needed, a warning listing skipped compositions.
+#' @keywords internal
+row_group_bait_compositions <- function(inputs, context, parameters) {
+  bait <- inputs$records
+  if (!nrow(bait)) return(list())
+
+  mappings <- context$resources$mapping_references
+  species <- form.references::map_reference_values(mappings, "refs_biology.bait_species", bait$baitType)
+  conditions <- form.references::map_reference_values(mappings, "refs_biology.bait_conditions",
+    bait$baitSettingStatus)
+  skipped <- species$status != "resolved" | conditions$status != "resolved"
+  kept <- which(!skipped)
+  groups <- split(kept, list(bait$fishingSet[kept], species$target_value[kept],
+    conditions$target_value[kept]), drop = TRUE)
+  if (!any(skipped)) return(groups)
+
+  details <- data.frame(
+    bait[skipped, c("fishingSet", "topiaId", "baitType", "baitSettingStatus", "proportion"), drop = FALSE],
+    species_status = species$status[skipped], condition_status = conditions$status[skipped], row.names = NULL)
+  list(status = EXPORT_RESULT_STATUS_WARNING, groups = groups,
+    message = "Some bait compositions have an unresolved species or condition.",
+    details = list(compositions = details))
+}
+
+# Field rules ----------------------------------------------------------------
 
 #' Count distinct sets linked to a fishing operation
 #' @param inputs Extracted sets and activities for one trip.
@@ -16,7 +69,7 @@ select_sets_with_lights <- function(inputs, context, parameters) {
 #' @param parameters Arguments supplied by the export engine.
 #' @return The count of conducted sets.
 #' @keywords internal
-count_conducted_sets <- function(inputs, context, parameters) {
+field_count_conducted_sets <- function(inputs, context, parameters) {
   activity_types <- context$resources$observe_references[["code_lists/ll_common.vesselactivity/topiaid"]]$data
   if (is.null(activity_types))
     stop("Prepare the ObServe activity catalogue before counting the conducted sets.", call. = FALSE)
@@ -32,7 +85,7 @@ count_conducted_sets <- function(inputs, context, parameters) {
 #' @param context Rule context containing the earlier values of the current row.
 #' @return The conducted-set count, or an omitted result when the count is missing.
 #' @keywords internal
-reuse_conducted_set_count <- function(inputs, context, parameters) {
+field_reuse_conducted_set_count <- function(inputs, context, parameters) {
   count <- context$target_row[["observed_trip_summary_number_fishing_sets_conducted"]]
   if (is.null(count))
     stop("Evaluate the conducted-set count before the observed-set count.", call. = FALSE)
@@ -46,7 +99,7 @@ reuse_conducted_set_count <- function(inputs, context, parameters) {
 #' @param parameters Arguments supplied by the export engine.
 #' @return The ROS country code or a diagnostic when the flag is unresolved.
 #' @keywords internal
-resolve_vessel_flag <- function(inputs, context, parameters) {
+field_resolve_vessel_flag <- function(inputs, context, parameters) {
   vessel <- find_observe_vessel(inputs$value, context$resources$observe_references)
   mapped <- form.references::map_reference_values(context$resources$mapping_references,
     "refs_admin.countries", list(vessel$flagcountry))
@@ -62,7 +115,7 @@ resolve_vessel_flag <- function(inputs, context, parameters) {
 #' @param parameters Arguments supplied by the export engine.
 #' @return One ROS code or a diagnostic for an unresolved species list.
 #' @keywords internal
-resolve_licensed_targets <- function(inputs, context, parameters) {
+field_resolve_licensed_targets <- function(inputs, context, parameters) {
   ids <- unique(inputs$species)
   if (!length(ids)) return(list(status = EXPORT_RESULT_STATUS_OMITTED))
   groups <- context$resources$licensed_target_groups
@@ -99,7 +152,7 @@ resolve_licensed_targets <- function(inputs, context, parameters) {
 #' @param parameters Rule parameters containing the ObServe mitigation `code`.
 #' @return `"TRUE"` for a positive use flag or matching mitigation, otherwise `"NAV"`.
 #' @keywords internal
-resolve_trip_equipment <- function(inputs, context, parameters) {
+field_resolve_trip_equipment <- function(inputs, context, parameters) {
   if (any(inputs$used, na.rm = TRUE)) return("TRUE")
 
   mitigation_types <- context$resources$observe_references[["code_lists/ll_common.mitigationtype/topiaid"]]$data
@@ -116,7 +169,7 @@ resolve_trip_equipment <- function(inputs, context, parameters) {
 #' @return The selected length, with a warning on the first slot if other lengths
 #'   were left out, or a missing value when no length is available for this slot.
 #' @keywords internal
-select_floatline_length <- function(inputs, context, parameters) {
+field_select_floatline_length <- function(inputs, context, parameters) {
   compositions <- inputs$compositions
   if (!nrow(compositions)) return(NULL)
 
@@ -142,7 +195,7 @@ select_floatline_length <- function(inputs, context, parameters) {
 #' @param parameters Rule parameters containing the target material table.
 #' @return A single ROS material code, a missing value, or a review diagnostic.
 #' @keywords internal
-resolve_leader_material_type <- function(inputs, context, parameters) {
+field_resolve_leader_material_type <- function(inputs, context, parameters) {
   compositions <- inputs$compositions
   if (!nrow(compositions)) return(NULL)
 
@@ -166,7 +219,7 @@ resolve_leader_material_type <- function(inputs, context, parameters) {
 #' @param parameters Arguments supplied by the export engine.
 #' @return The summed percentage or an omitted result when the material is unresolved.
 #' @keywords internal
-sum_leader_material_proportions <- function(inputs, context, parameters) {
+field_sum_leader_material_proportions <- function(inputs, context, parameters) {
   material <- context$target_row[["leader_material_type"]]
   if (is.null(material))
     stop("Export the leader material type before its percentage.", call. = FALSE)
@@ -180,7 +233,7 @@ sum_leader_material_proportions <- function(inputs, context, parameters) {
 #' @param parameters Rule parameters containing the requested `bound`.
 #' @return The requested bound or `NULL` when no usable length was recorded.
 #' @keywords internal
-select_branchline_length_bound <- function(inputs, context, parameters) {
+field_select_branchline_length_bound <- function(inputs, context, parameters) {
   lengths <- inputs$lengths
   usable_lengths <- lengths[is.finite(lengths) & lengths > 0]
   if (!length(usable_lengths)) return(NULL)
@@ -198,7 +251,7 @@ select_branchline_length_bound <- function(inputs, context, parameters) {
 #' @return A FAO species code, a missing value for an empty slot, or a diagnostic
 #'   on the first slot when species could not be mapped or fit in the form.
 #' @keywords internal
-select_trip_target_species <- function(inputs, context, parameters) {
+field_select_trip_target_species <- function(inputs, context, parameters) {
   mapped <- form.references::map_reference_values(context$resources$mapping_references,
     "refs_biology.species", inputs$targets)
   resolved <- mapped$status == "resolved"
@@ -220,7 +273,7 @@ select_trip_target_species <- function(inputs, context, parameters) {
 #' @param context,parameters Arguments supplied by the export engine.
 #' @return The product of lights per basket and total baskets.
 #' @keywords internal
-calculate_set_light_total <- function(inputs, context, parameters) {
+field_calculate_set_light_total <- function(inputs, context, parameters) {
   inputs$lights_per_basket * inputs$baskets
 }
 
@@ -229,7 +282,7 @@ calculate_set_light_total <- function(inputs, context, parameters) {
 #' @param context,parameters Arguments supplied by the export engine.
 #' @return The ROS code `"TRUE"` when either flag is true, or `"FALSE"` otherwise.
 #' @keywords internal
-resolve_branchline_weighting <- function(inputs, context, parameters) {
+field_resolve_branchline_weighting <- function(inputs, context, parameters) {
   if (any(inputs$weighted_snap, inputs$weighted_swivel, na.rm = TRUE)) "TRUE" else "FALSE"
 }
 
@@ -238,7 +291,7 @@ resolve_branchline_weighting <- function(inputs, context, parameters) {
 #' @param context,parameters Arguments supplied by the export engine.
 #' @return The combined weight in grams or a diagnostic identifying missing weights.
 #' @keywords internal
-calculate_sinker_weight_g <- function(inputs, context, parameters) {
+field_calculate_sinker_weight_g <- function(inputs, context, parameters) {
   components <- inputs$components
   weighted <- c(components$weightedSnap, components$weightedSwivel) %in% TRUE
   weights <- c(snapWeight = components$snapWeight, swivelWeight = components$swivelWeight)
@@ -256,7 +309,7 @@ calculate_sinker_weight_g <- function(inputs, context, parameters) {
 #' @param context Rule context containing the earlier `branchline_weighted` value.
 #' @return `100` for `"TRUE"`, `0` for `"FALSE"`, or `NULL` for a missing response.
 #' @keywords internal
-estimate_weighted_branchline_percentage <- function(inputs, context, parameters) {
+field_estimate_weighted_branchline_percentage <- function(inputs, context, parameters) {
   weighted <- context$target_row[["branchline_weighted"]]
   if (is.null(weighted))
     stop("Export branchline_weighted before its percentage.", call. = FALSE)
@@ -269,7 +322,7 @@ estimate_weighted_branchline_percentage <- function(inputs, context, parameters)
 #' @return The sole composition ID, `NULL` for no match, or a blank with a
 #'   warning listing the matching IDs when several compositions are linked.
 #' @keywords internal
-resolve_branchline_configuration_id <- function(inputs, context, parameters) {
+field_resolve_branchline_configuration_id <- function(inputs, context, parameters) {
   configurations <- inputs$configurations
   if (!length(configurations)) return(NULL)
   if (length(configurations) == 1L) return(configurations[[1L]])
@@ -285,7 +338,7 @@ resolve_branchline_configuration_id <- function(inputs, context, parameters) {
 #' @param parameters Arguments supplied by the export engine.
 #' @return The hook count or `NULL` when the configuration ID is missing.
 #' @keywords internal
-copy_configured_branchline_count <- function(inputs, context, parameters) {
+field_copy_configured_branchline_count <- function(inputs, context, parameters) {
   configuration_id <- context$target_row[["branchline_details_configuration_number"]]
   if (is.null(configuration_id) || is.na(configuration_id)) return(NULL)
   inputs$hooks
@@ -298,7 +351,7 @@ copy_configured_branchline_count <- function(inputs, context, parameters) {
 #' @return A ROS mitigation code or a missing value for an empty slot. The first
 #'   slot carries a warning if any recorded types could not be mapped.
 #' @keywords internal
-select_other_mitigation_measure <- function(inputs, context, parameters) {
+field_select_other_mitigation_measure <- function(inputs, context, parameters) {
   measures <- unique(inputs$measures)
   if (!length(measures)) return(NULL)
 
@@ -323,36 +376,13 @@ select_other_mitigation_measure <- function(inputs, context, parameters) {
   value
 }
 
-#' Group hook compositions by fishing set and ROS hook code
-#' @param inputs ObServe hook composition records for the trip.
-#' @param context Rule context with prepared hook reference lookups.
-#' @param parameters Arguments supplied by the export engine.
-#' @return Row groups and, when needed, a warning listing skipped compositions.
-#' @keywords internal
-group_hook_compositions <- function(inputs, context, parameters) {
-  hooks <- inputs$records
-  if (!nrow(hooks)) return(list())
-
-  resolved <- resolve_hook_codes(hooks, context$resources)
-  kept <- which(!is.na(resolved$code))
-  groups <- split(kept, list(hooks$fishingSet[kept], resolved$code[kept]), drop = TRUE)
-  skipped <- is.na(resolved$code)
-  if (!any(skipped)) return(groups)
-
-  details <- data.frame(hooks[skipped, c("fishingSet", "topiaId", "proportion"), drop = FALSE],
-    resolved[skipped, c("type", "size", "reason"), drop = FALSE], row.names = NULL)
-  list(status = EXPORT_RESULT_STATUS_WARNING, groups = groups,
-    message = "Some hook compositions have missing or unsupported types or sizes.",
-    details = list(compositions = details))
-}
-
 #' Read the ROS code shared by a group of hook compositions
 #' @param inputs ObServe hook types and sizes from one row group.
 #' @param context Rule context with prepared hook reference lookups.
 #' @param parameters Arguments supplied by the export engine.
 #' @return The group's ROS hook code.
 #' @keywords internal
-read_grouped_hook_code <- function(inputs, context, parameters) {
+field_read_grouped_hook_code <- function(inputs, context, parameters) {
   resolve_hook_codes(inputs$hooks[1L, , drop = FALSE], context$resources)$code
 }
 
@@ -361,9 +391,30 @@ read_grouped_hook_code <- function(inputs, context, parameters) {
 #' @param context,parameters Arguments supplied by the export engine.
 #' @return The sum of the selected percentages.
 #' @keywords internal
-sum_hook_proportions <- function(inputs, context, parameters) {
+field_sum_hook_proportions <- function(inputs, context, parameters) {
   sum(inputs$hooks$proportion)
 }
+
+#' Read the catalogue code shared by a bait composition group
+#' @param inputs One column of ObServe catalogue IDs for the group, supplied as `value`.
+#' @param context Rule context with the prepared bait correspondences.
+#' @param parameters Rule parameters containing the target catalogue table ID.
+#' @return The group's ROS species or condition code.
+#' @keywords internal
+field_read_grouped_bait_code <- function(inputs, context, parameters) {
+  resolve_catalogue_mapping(list(value = inputs$value[1L, 1L]), context, parameters)
+}
+
+#' Sum the recorded bait shares within a group
+#' @param inputs Recorded proportions of the bait compositions in the group.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return The sum of the recorded percentages.
+#' @keywords internal
+field_sum_bait_proportions <- function(inputs, context, parameters) {
+  sum(inputs$bait$proportion)
+}
+
+# Helpers --------------------------------------------------------------------
 
 #' Resolve recorded ObServe types and sizes against the ROS hook catalogue
 #' @param hooks Data frame with ObServe hook type and size IDs.

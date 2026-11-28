@@ -5,8 +5,9 @@
 #' @keywords internal
 get_ll_export_row_rules <- function() {
   list(
-    light_rows = select_sets_with_lights,
-    hook_composition_rows = group_hook_compositions
+    light_rows = row_select_sets_with_lights,
+    hook_composition_rows = row_group_hook_compositions,
+    bait_composition_rows = row_group_bait_compositions
   )
 }
 
@@ -15,25 +16,27 @@ get_ll_export_row_rules <- function() {
 #' @keywords internal
 get_ll_export_field_rules <- function() {
   list(
-    observed_trip_summary_number_fishing_sets_conducted = count_conducted_sets,
-    observed_trip_summary_number_fishing_sets_observed = reuse_conducted_set_count,
-    identification_flag_or_chartering_state = resolve_vessel_flag,
-    licensed_target_species = resolve_licensed_targets,
-    trip_equipment = resolve_trip_equipment,
-    floatline_length = select_floatline_length,
-    leader_material_type = resolve_leader_material_type,
-    leader_material_percentage = sum_leader_material_proportions,
-    branchline_extreme = select_branchline_length_bound,
-    trip_targets = select_trip_target_species,
-    light_total = calculate_set_light_total,
-    branchline_weighted = resolve_branchline_weighting,
-    average_sinker_weight_g = calculate_sinker_weight_g,
-    percent_branchline_weighted = estimate_weighted_branchline_percentage,
-    branchline_details_configuration_number = resolve_branchline_configuration_id,
-    branchline_details_num_branchlines_set = copy_configured_branchline_count,
-    mitigation_slots = select_other_mitigation_measure,
-    hooks_and_terminal_devices_type = read_grouped_hook_code,
-    hooks_and_terminal_devices_percentage = sum_hook_proportions
+    observed_trip_summary_number_fishing_sets_conducted = field_count_conducted_sets,
+    observed_trip_summary_number_fishing_sets_observed = field_reuse_conducted_set_count,
+    identification_flag_or_chartering_state = field_resolve_vessel_flag,
+    licensed_target_species = field_resolve_licensed_targets,
+    trip_equipment = field_resolve_trip_equipment,
+    floatline_length = field_select_floatline_length,
+    leader_material_type = field_resolve_leader_material_type,
+    leader_material_percentage = field_sum_leader_material_proportions,
+    branchline_extreme = field_select_branchline_length_bound,
+    trip_targets = field_select_trip_target_species,
+    light_total = field_calculate_set_light_total,
+    branchline_weighted = field_resolve_branchline_weighting,
+    average_sinker_weight_g = field_calculate_sinker_weight_g,
+    percent_branchline_weighted = field_estimate_weighted_branchline_percentage,
+    branchline_details_configuration_number = field_resolve_branchline_configuration_id,
+    branchline_details_num_branchlines_set = field_copy_configured_branchline_count,
+    mitigation_slots = field_select_other_mitigation_measure,
+    hooks_and_terminal_devices_type = field_read_grouped_hook_code,
+    hooks_and_terminal_devices_percentage = field_sum_hook_proportions,
+    grouped_bait_code = field_read_grouped_bait_code,
+    bait_percentage = field_sum_bait_proportions
   )
 }
 
