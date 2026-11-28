@@ -650,12 +650,7 @@ sheets:
         parameters: {value: ES}
         note: E-SET-HAULING.5
   E-SET-HAULING-BITEOFFS:
-    rows:
-      status: pending
-      rule: pending_rows
-      inputs:
-        records: {sheet: ll_observation.branchline, within: ll_common.trip}
-      note: E-SET-HAULING-BITEOFFS.1
+    rows: {status: omitted, note: E-SET-HAULING-BITEOFFS.1}
     fields:
       observed_trip_id:
         rule: identity_from_cache
