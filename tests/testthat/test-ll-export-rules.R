@@ -209,3 +209,106 @@ test_that("an unknown ObServe weight reference produces a finding and keeps the 
   expect_identical(processing$details$source_value, "missing-type")
   expect_identical(rule(list(measures = weights), context, list(component = "weight_value_kg")), 20.5)
 })
+
+test_that("SSI requires a cached specimen and uses the species of the correct set and catch", {
+  catches <- data.frame(topiaId = c("ssi-catch", "other-catch", "skipped-catch"),
+    fishingSet = c("first-set", "second-set", "first-set"))
+  exported <- data.frame(set_id = c("0001", "0002", "0001"),
+    catch_id = c("0001", "0001", "0002"), species = c("TUG", "SWO", "TUG"))
+  species <- data.frame(code = c("TUG", "SWO"), is_ssi = c("1", "0"))
+  context <- list(identity_cache = new.env(parent = emptyenv()),
+    target_tables = list("E-SET-CATCHES" = exported),
+    resources = list(ros_references = list("code_lists/refs_biology.species/code" = list(data = species))))
+
+  context$field <- "set_id"
+  form.tools::export_identity_cache_write(list(source_id = "first-set", value = "0001"), context, NULL)
+  form.tools::export_identity_cache_write(list(source_id = "second-set", value = "0002"), context, NULL)
+  context$field <- "catch_id"
+  for (index in seq_len(nrow(catches))) {
+    form.tools::export_identity_cache_write(list(source_id = catches$topiaId[[index]],
+      value = exported$catch_id[[index]]), context, NULL)
+  }
+
+  rule <- get_ll_export_row_rules()$ssi_rows
+  expect_identical(rule(list(records = catches), context, NULL), list())
+  cache_specimen <- get_shared_export_field_rules()$constant_to_cache
+  context$field <- "specimen_id"
+  for (catch_id in catches$topiaId[1:2]) {
+    expect_identical(cache_specimen(list(source_id = catch_id), context, list(value = "0001")), "0001")
+  }
+
+  expect_identical(rule(list(records = catches), context, NULL), list(1L))
+})
+
+test_that("missing SSI release condition defaults to unknown only for discards", {
+  fates <- form.references::reference_index(
+    data.frame(topiaid = c("discarded", "escaped", "retained"), code = c("DIS", "ESC", "RET")),
+    "topiaid")
+  context <- list(resources = list(observe_references = list("code_lists/ll_common.catchfate/topiaid" = fates)))
+  rule <- get_ll_export_field_rules()$condition_at_release
+
+  expect_identical(rule(list(value = NA_character_, fate = "discarded"), context, NULL), "UN")
+  expect_null(rule(list(value = NA_character_, fate = "escaped"), context, NULL))
+  expect_null(rule(list(value = NA_character_, fate = "retained"), context, NULL))
+})
+
+test_that("SSI gear interaction defaults to unknown for a blank hook position", {
+  rule <- get_ll_export_field_rules()$gear_interaction
+
+  expect_identical(rule(list(value = NA_character_), NULL, NULL), "UK")
+  expect_identical(rule(list(value = ""), NULL, NULL), "UK")
+})
+
+test_that("SSI hook details come from the linked branchline", {
+  types <- data.frame(topiaid = c("circle", "j-hook"), code = c("05", "11"))
+  sizes <- data.frame(topiaid = c("size-16", "size-9"), code = c("16/0", "9/0"))
+  context <- list(resources = list(observe_references = list(
+    "code_lists/ll_common.hooktype/topiaid" = list(data = types),
+    "code_lists/ll_common.hooksize/topiaid" = list(data = sizes)),
+    ros_references = list("code_lists/refs_fishery.hook_and_terminal_devices/code" =
+      list(data = data.frame(code = c("C16", "J09"))))))
+  branchlines <- data.frame(topiaId = c("other", "linked", "partial", "empty"),
+    hookType = c("j-hook", "circle", "j-hook", NA_character_),
+    hookSize = c("size-9", "size-16", NA_character_, NA_character_))
+  rule <- get_ll_export_field_rules()$hook_type
+  read_hook <- function(branchline_id) {
+    rule(list(branchline_id = branchline_id, branchlines = branchlines), context, NULL)
+  }
+
+  expect_identical(read_hook("linked"), "C16")
+  expect_null(read_hook(NA_character_))
+  expect_null(read_hook("empty"))
+  expect_identical(read_hook("partial")$status, EXPORT_RESULT_STATUS_WARNING)
+  expect_identical(read_hook("partial")$details$reason, "missing_size")
+  expect_identical(read_hook("missing")$details$branchline_id, "missing")
+})
+
+test_that("SSI leader fallback reports missing and mixed set materials", {
+  rule <- get_ll_export_field_rules()$leader_material
+  branchlines <- data.frame(topiaId = "other-branchline", tracelineType = "other-material")
+  inputs <- list(branchline_id = "linked-branchline", branchlines = branchlines, compositions = character())
+
+  missing <- rule(inputs, NULL, NULL)
+  expect_identical(missing$status, EXPORT_RESULT_STATUS_UNRESOLVED)
+  expect_match(missing$message, "complete leader material")
+  inputs$compositions <- c("nylon", NA_character_)
+  expect_match(rule(inputs, NULL, NULL)$message, "complete leader material")
+  inputs$compositions <- c("nylon", "nylon", "wire")
+  mixed <- rule(inputs, NULL, NULL)
+  expect_identical(mixed$status, EXPORT_RESULT_STATUS_UNRESOLVED)
+  expect_match(mixed$message, "mixed leader materials")
+  expect_identical(mixed$details$set_materials, c("nylon", "wire"))
+})
+
+test_that("SSI boarding uses the retained-on-board fate", {
+  fates <- form.references::reference_index(
+    data.frame(topiaid = c("retained", "discarded", "escaped", "unknown"),
+      code = c("RET", "DIS", "ESC", "UNK")), "topiaid")
+  context <- list(resources = list(observe_references = list("code_lists/ll_common.catchfate/topiaid" = fates)))
+  rule <- get_ll_export_field_rules()$brought_onboard
+
+  expect_identical(rule(list(fate = "retained"), context, NULL), "TRUE")
+  for (fate in c("discarded", "escaped", "unknown")) {
+    expect_identical(rule(list(fate = fate), context, NULL), "NAV")
+  }
+})
