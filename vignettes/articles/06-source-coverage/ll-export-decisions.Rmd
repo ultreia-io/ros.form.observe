@@ -511,17 +511,40 @@ Leave the optional field blank. ObServe's bait composition has no dye-colour fie
 
 ## E-SET-HAULING
 
-### E-SET-HAULING.1 — Hauling timestamps
+### E-SET-HAULING.1 — Hauling rows, timestamps and positions
 
-Confirm the stored timezone and serialization convention.
+Write one row per fishing set and reuse the trip and set IDs from `E-SET`. Copy
+the recorded start and end latitudes and longitudes from ObServe.
+
+ObServe stores `haulingStartTimeStamp` and `haulingEndTimeStamp` without a time zone.
+Assume UTC as for setting, keeping the recorded dates and clock times.
 
 ### E-SET-HAULING.2 — Bird-scaring equipment
 
-Recorded mitigation membership does not establish a bird-scaring device used at the hauler.
+ObServe 10.0 LL has no field for bird-scaring devices used during hauling. Its
+tori-line code records a mitigation for the set without identifying the phase when
+it was used. Export the ROS Logical Responses code `NAV` (Not available).
 
 ### E-SET-HAULING.3 — Observed branchlines and hooks
 
-Neither deployed hooks nor enumerated branchlines prove observation coverage or retrieved counts.
+For the demo, copy ObServe's `totalHooksCount` into both counts, as Philippe did.
+It measures hooks deployed. The demo assumes one hook per branchline, that all
+deployed hooks were retrieved, and that the observer saw every branchline hauled.
+
+Ask Emmanuel how to report these counts when actual hauling coverage is unavailable.
+
+### E-SET-HAULING.4 — Offal disposal
+
+ObServe does not provide the offal disposal method or the positions on the vessel.
+Leave all five offal fields blank.
+
+### E-SET-HAULING.5 — Sampling protocol
+
+ObServe does not record the hauling sampling protocol. For the demo, use `ES`
+(Exhaustive sampling) as an assumption, as Philippe did.
+
+Ask IOTC to add an **Unknown** entry to the Sampling Protocols code list if the
+field stays mandatory, or to make the field optional and keep the current code list.
 
 ## E-SET-HAULING-BITEOFFS
 
