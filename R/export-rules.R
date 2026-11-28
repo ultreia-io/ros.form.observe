@@ -38,6 +38,17 @@ read_export_constant <- function(inputs, context, parameters) {
   parameters$value
 }
 
+#' Cache a configured identifier for a source record
+#' @param inputs Source record identifier supplied as `source_id`.
+#' @param context Target field and identity cache for the current export run.
+#' @param parameters Rule parameters containing the identifier as `value`.
+#' @return The cached identifier.
+#' @keywords internal
+cache_export_constant <- function(inputs, context, parameters) {
+  form.tools::export_identity_cache_write(
+    list(value = parameters$value, source_id = inputs$source_id), context, parameters)
+}
+
 #' Copy a source value into the target field
 #' @param inputs Source value supplied as `value`.
 #' @param context,parameters Arguments supplied by the export engine.

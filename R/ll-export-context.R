@@ -8,7 +8,8 @@ get_ll_export_row_rules <- function() {
     light_rows = row_select_sets_with_lights,
     hook_composition_rows = row_group_hook_compositions,
     bait_composition_rows = row_group_bait_compositions,
-    catch_rows = row_select_catches_with_resolved_species
+    catch_rows = row_select_catches_with_resolved_species,
+    specimen_rows = row_select_measured_specimens
   )
 }
 
@@ -38,8 +39,24 @@ get_ll_export_field_rules <- function() {
     hooks_and_terminal_devices_percentage = field_sum_hook_proportions,
     grouped_bait_code = field_read_grouped_bait_code,
     bait_percentage = field_sum_bait_proportions,
-    fate_code = field_resolve_catch_fate_code
+    fate_code = field_resolve_catch_fate_code,
+    length_component = field_select_specimen_length,
+    weight_component = field_resolve_specimen_weight,
+    predator_class = field_resolve_depredation_source
   )
+}
+
+#' Select length entries for the longline specimen mappings
+#' @param catalogues Prepared ObServe and ROS catalogue tables.
+#' @return Catalogue tables for mapping, with measurement types and tools scoped to length.
+#' @keywords internal
+select_ll_mapping_catalogues <- function(catalogues) {
+  for (table in c("refs_biology.measurements", "refs_biology.measurement_tools")) {
+    entries <- catalogues$ros$code_lists$data[[table]]
+    catalogues$ros$code_lists$data[[table]] <-
+      entries[entries$type_of_measurement_code %in% "LN", , drop = FALSE]
+  }
+  catalogues
 }
 
 #' Prepare the reference resources used by longline rules

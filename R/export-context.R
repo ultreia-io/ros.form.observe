@@ -68,8 +68,11 @@ prepare_export_references <- function(export_context) {
   export_context$ros_references <- form.references::prepare_model_references(
     export_context$ros_form_model, configurations$ros, catalogues = tables$ros
   )$references
+  mapping_catalogues <- tables
+  if (identical(export_context$settings$gear, ros.form.model::ROS_FORM_LL))
+    mapping_catalogues <- select_ll_mapping_catalogues(tables)
   export_context$mapping_references <- form.references::prepare_mapping_references(
-    mapping, configurations, catalogues = tables
+    mapping, configurations, catalogues = mapping_catalogues
   )
   if (identical(export_context$settings$gear, ros.form.model::ROS_FORM_LL))
     export_context <- prepare_ll_export_references(export_context)
@@ -95,6 +98,7 @@ get_shared_export_field_rules <- function() {
   list(
     input = read_export_input,
     constant = read_export_constant,
+    constant_to_cache = cache_export_constant,
     copy = copy_source_value,
     catalogue_mapping = resolve_catalogue_mapping,
     knots_to_metres_per_second = convert_knots_to_metres_per_second,

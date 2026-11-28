@@ -87,6 +87,24 @@ row_select_catches_with_resolved_species <- function(inputs, context, parameters
     details = list(catches = skipped))
 }
 
+#' Select individually recorded catches with a length and an exported parent
+#' @param inputs ObServe catch records and length measurements for the trip.
+#' @param context Rule context with the exported catch IDs in the identity cache.
+#' @param parameters Arguments supplied by the export engine.
+#' @return One source row index per eligible individual catch.
+#' @keywords internal
+row_select_measured_specimens <- function(inputs, context, parameters) {
+  catches <- inputs$records
+  # ObServe stores the INDIVIDUAL acquisition mode as ordinal zero.
+  candidates <- which(catches$acquisitionMode %in% 0L & catches$count %in% 1L &
+    catches$topiaId %in% inputs$measurements$catch[!is.na(inputs$measurements$size)])
+  context$field <- "catch_id"
+  has_parent <- vapply(catches$topiaId[candidates], function(catch_id) {
+    is.character(form.tools::export_identity_cache_read(list(source_id = catch_id), context, parameters))
+  }, logical(1))
+  as.list(candidates[has_parent])
+}
+
 # Field rules ----------------------------------------------------------------
 
 #' Count distinct sets linked to a fishing operation
@@ -466,7 +484,124 @@ field_resolve_catch_fate_code <- function(inputs, context, parameters) {
     details = list(observe_fate = source_fate, fate_type = fate_type, fate_code = fate_code))
 }
 
+#' Read one component of a recorded specimen length
+#' @param inputs ObServe length measurements for one specimen.
+#' @param context Rule context with the prepared measurement correspondences.
+#' @param parameters The length slot and component to fill.
+#' @return One field value. The first type field reports omitted measurements.
+#' @keywords internal
+field_select_specimen_length <- function(inputs, context, parameters) {
+  if (!nrow(inputs$measures)) return(NULL)
+
+  lengths <- resolve_specimen_lengths(inputs$measures, context$resources$mapping_references)
+  selected <- which(is.na(lengths$reason))
+  value <- lengths[[parameters$component]][selected[parameters$slot]]
+  if (parameters$slot != 1L || parameters$component != "type" || length(selected) == nrow(lengths))
+    return(value)
+
+  omitted <- lengths[!is.na(lengths$reason),
+    c("topiaId", "sizeMeasureType", "size", "sizeMeasureMethod", "reason"), drop = FALSE]
+  source_types <- context$resources$observe_references[["code_lists/common.sizemeasuretype/topiaid"]]$data
+  omitted$type_code <- source_types$code[match(omitted$sizeMeasureType, source_types$topiaid)]
+  status <- if (length(selected)) EXPORT_RESULT_STATUS_WARNING else EXPORT_RESULT_STATUS_UNRESOLVED
+  list(status = status, value = value,
+    message = "Some ObServe length measurements could not be exported.",
+    details = list(measurements = omitted))
+}
+
+#' Fill one field from the specimen's sole weight measurement
+#' @param inputs ObServe weight measurements for one specimen.
+#' @param context Rule context with the prepared references and correspondences.
+#' @param parameters The weight component to fill.
+#' @return A recorded weight, a mapped code or a finding for an omitted value.
+#' @keywords internal
+field_resolve_specimen_weight <- function(inputs, context, parameters) {
+  measures <- inputs$measures
+  if (!nrow(measures)) return(NULL)
+
+  component <- parameters$component
+  if (nrow(measures) > 1L) {
+    if (component != "weight_processing_type") return(NULL)
+    return(list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_,
+      message = "Several ObServe weights were recorded for this specimen.",
+      details = list(measurements = measures)))
+  }
+  if (component == "weight_value_kg") return(measures$weight[[1L]])
+
+  reference <- switch(component,
+    weight_processing_type = list(column = "weightMeasureType", source = "common.weightmeasuretype",
+      target = "refs_fishery.fish_processing_types"),
+    weight_estimation_method = list(column = "weightMeasureMethod", source = "common.weightmeasuremethod",
+      target = "refs_biology.weight_measurement_tools"))
+  source_id <- measures[[reference$column]][[1L]]
+  source_index <- context$resources$observe_references[[paste("code_lists", reference$source, "topiaid", sep = "/")]]
+  source_rows <- form.references::reference_match_rows(source_index, source_id)[[1L]]
+  details <- list(measurement_id = measures$topiaId[[1L]], source_table = reference$source,
+    source_value = source_id, target_table = reference$target)
+
+  if (length(source_rows) != 1L) {
+    return(list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_,
+      message = "The ObServe weight reference did not identify one catalogue entry.",
+      details = details))
+  }
+
+  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+    reference$target, source_id)
+  if (identical(mapped$status, "resolved")) return(mapped$target_value)
+
+  list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_,
+    message = "The ObServe weight reference did not resolve to a ROS code.",
+    details = c(details, list(mapping_status = mapped$status, mapping_stage = mapped$stage)))
+}
+
+#' Resolve the ROS depredation source for a specimen
+#' @param inputs ObServe depredation flag and linked predator species IDs.
+#' @param context Rule context with prepared species and source correspondences.
+#' @param parameters Arguments supplied by the export engine.
+#' @return A ROS source code or a finding when the predator entries cannot be resolved to one source.
+#' @keywords internal
+field_resolve_depredation_source <- function(inputs, context, parameters) {
+  if (!isTRUE(inputs$depredated)) return(NULL)
+  if (!length(inputs$predators)) return("UN")
+
+  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+    "refs_biology.depredation_sources", unique(inputs$predators))
+  categories <- unique(mapped$target_value)
+  all_resolved <- all(mapped$status == "resolved")
+  if (all_resolved && length(categories) == 1L) return(categories[[1L]])
+
+  species <- context$resources$observe_references[["code_lists/common.species/topiaid"]]$data
+  predators <- data.frame(source_id = mapped$source_value,
+    fao_code = species$faocode[match(mapped$source_value, species$topiaid)],
+    ros_source = mapped$target_value, mapping_status = mapped$status, mapping_stage = mapped$stage)
+  message <- if (all_resolved) "The recorded predators map to different ROS depredation sources." else
+    "At least one recorded predator has no resolved ROS depredation source."
+  list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_, message = message,
+    details = list(predators = predators))
+}
+
 # Helpers --------------------------------------------------------------------
+
+#' Map specimen lengths and select up to two in ObServe measurement ID order
+#' @param measures Recorded ObServe length measurements for one specimen.
+#' @param mappings Prepared measurement type and tool correspondences.
+#' @return The ordered measurements with ROS values and reasons for any omissions.
+#' @keywords internal
+resolve_specimen_lengths <- function(measures, mappings) {
+  measures <- measures[order(measures$topiaId, method = "radix"), , drop = FALSE]
+  types <- form.references::map_reference_values(mappings, "refs_biology.measurements", measures$sizeMeasureType)
+  tools <- form.references::map_reference_values(mappings, "refs_biology.measurement_tools",
+    measures$sizeMeasureMethod)
+  measures$type <- types$target_value
+  measures$value_cm <- floor(measures$size)
+  measures$measuring_tool <- tools$target_value
+  measures$reason <- ifelse(is.na(measures$size), "missing_length",
+    ifelse(is.na(measures$type), "unmapped_type",
+      ifelse(is.na(measures$measuring_tool), "unmapped_tool", NA_character_)))
+  extra <- utils::tail(which(is.na(measures$reason)), -2L)
+  measures$reason[extra] <- "extra_measurement"
+  measures
+}
 
 #' Assign and cache four-digit per-set IDs for the exported catches
 #' @param catches Selected ObServe catch IDs and their parent fishing sets.
