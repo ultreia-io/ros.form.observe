@@ -761,14 +761,8 @@ can be removed from the SSI sheet in the LL 4.2.0 template.
 
 ## E-SET-TAG-DETAILS
 
-### E-SET-TAG-DETAILS.1 — Tag record eligibility
+### E-SET-TAG-DETAILS.1 — Tag details unavailable
 
-Only verified tag information attached to the same exported specimen. No ID-only placeholder.
-
-### E-SET-TAG-DETAILS.2 — Release, recovery and tag type
-
-A tag number alone does not establish this event or tag type.
-
-### E-SET-TAG-DETAILS.3 — Tag identifier
-
-Confirm this is a tag identifier. It does not establish tag type, deployment or recovery.
+Leave the sheet empty. ObServe does not record tag release, recovery, type,
+a second tag identifier or finder details. The `ll_observation.catch.tagNumber`
+field could supply `tag_id_1` once IRD confirms which values are actual tag identifiers.
