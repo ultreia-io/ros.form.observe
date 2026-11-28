@@ -672,44 +672,92 @@ Leave `observed_predator` blank until the observation and reporting rules are co
 
 ### E-SET-CATCH-SPECIMENS-SSI.1 — Specimen eligibility
 
-Use the same specimen population and identities. Eligibility and unmeasured parent rows remain open.
+Write an SSI row when the specimen ID is cached for the ObServe catch and the
+species on the exported catch is marked SSI in the ROS species catalogue. Reuse
+the parent specimen's trip, set, catch and specimen IDs.
 
 ### E-SET-CATCH-SPECIMENS-SSI.2 — Condition at capture and release
 
-Correspondence is pending. Preserve each observed state independently and do not infer release.
+Apply the condition correspondence separately to ObServe's capture and release
+observations. Use `UN` (Unknown) when a discarded catch has no recorded release
+condition. Record contradictions in the export findings and preserve both values.
+
+Leave missing capture conditions blank. Ask IOTC how to fill the mandatory release
+condition for retained or escaped catches when no release condition was recorded.
 
 ### E-SET-CATCH-SPECIMENS-SSI.3 — Gear interaction
 
-Target model currently has no reference binding. Agree vocabulary and correspondence before use.
+Use the gear-interaction correspondence for the recorded ObServe hook position.
+Use `UK` (Unknown) when the position is blank or recorded as unknown. Leave
+unresolved positions blank and record them in the export findings.
+
+- Ask IOTC whether the ObServe position “Swallowed” can be reported as hooked in the gut.
+- Ask IRD whether “Entangled” means entangled in the longline.
 
 ### E-SET-CATCH-SPECIMENS-SSI.4 — Hook type
 
-Use the linked individual's hook. Never assume the first set composition.
+Use the recorded hook type and size from the branchline linked to the catch. Apply the
+same hook conversion as in `E-SET-HOOKS`.
+
+Leave the field blank when the catch has no branchline link or the linked branchline
+has no hook details. Record missing linked branchlines, partial hook records and
+unresolved combinations in the export findings.
 
 ### E-SET-CATCH-SPECIMENS-SSI.5 — Bait condition
 
-Agree the relevant observation time and condition correspondence.
+The setting condition describes the bait placed on the hook. The hauling condition
+describes the bait when the line is retrieved.
+
+Ask IRD whether they can provide the setting condition for the branchline linked to
+the catch, including whether the bait was whole or chopped.
 
 ### E-SET-CATCH-SPECIMENS-SSI.6 — Bait type
 
-Explicit individual-bait correspondence is pending.
+The linked branchline can record the bait type. ROS reports this as a bait category.
+
+Ask IRD to confirm that this field identifies the bait used on the specimen's hook
+and whether an individual bait record is available when the branchline link is missing.
 
 ### E-SET-CATCH-SPECIMENS-SSI.7 — Leader material
 
-IRD must approve set-to-individual fallback. Distinct materials are ambiguous. Repeated equal
-materials alone are not ambiguity.
+Use the leader material recorded on the branchline linked to the catch. When it is absent,
+use the fishing set's composition if all rows give the same recorded material. Apply the
+line-material correspondence to the selected value.
 
-### E-SET-CATCH-SPECIMENS-SSI.8 — Photo references
+Leave the required material field blank and record a finding when the material is missing,
+mixed or unmapped. Leave the optional leader diameter blank because ObServe does not record it.
 
-Agree the photo-reference format and handling of several references.
+### E-SET-CATCH-SPECIMENS-SSI.8 — Dehooker and handling method
 
-### E-SET-CATCH-SPECIMENS-SSI.9 — Depredation source
+Leave the dehooker device and handling method blank. ObServe records whether the hook
+remained at discard and whether the line was cut. It does not record the dehooker
+used or how the specimen was handled.
 
-Several predators can occur. Classification/combination/priority rules are not agreed.
+### E-SET-CATCH-SPECIMENS-SSI.9 — Attached light and revival
 
-### E-SET-CATCH-SPECIMENS-SSI.10 — Observed predator
+Use `NAV` for both fields. ObServe records light use for the set, so it does not
+identify whether a light was attached to the branchline that caught the specimen.
+It records catch condition at discard without recording whether revival was attempted.
 
-A single target field cannot silently select one of several predators.
+### E-SET-CATCH-SPECIMENS-SSI.10 — Brought on board
+
+Use `TRUE` for catches recorded as retained on board. Use `NAV` for other fates because
+ObServe has no separate boarding observation for those catches.
+
+### E-SET-CATCH-SPECIMENS-SSI.11 — Photo references
+
+Leave the optional photo ID blank. ROS expects an identifier for a single photo.
+The review of ObServe's photo references found no value that could be verified
+as identifying a single photo of the specimen.
+
+### E-SET-CATCH-SPECIMENS-SSI.12 — Depredation details
+
+Leave both SSI depredation fields blank. The agreed ROS revisions specify these
+fields under the general LL depredation details, which apply to all specimens,
+including SSI. The LL 4.2.0 Excel template repeats the fields on the SSI sheet.
+
+Ask IOTC whether the duplicate depredation source and observed predator columns
+can be removed from the SSI sheet in the LL 4.2.0 template.
 
 ## E-SET-TAG-DETAILS
 
