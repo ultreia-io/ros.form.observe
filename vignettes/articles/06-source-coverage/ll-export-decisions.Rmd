@@ -550,7 +550,9 @@ field stays mandatory, or to make the field optional and keep the current code l
 
 ### E-SET-HAULING-BITEOFFS.1 — Observed bite-off events
 
-Need bite-off event semantics, observed coverage and configuration assignment.
+Leave this sheet empty for the demo. ObServe's `hookLost` and `traceCutOff` flags
+record lost hooks and cut traces. They give no cause and no confirmation that the
+event was observed during hauling, as ROS requires for a bite-off.
 
 ### E-SET-HAULING-BITEOFFS.2 — Branchline configuration
 
