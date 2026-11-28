@@ -11,7 +11,8 @@ resolve_catalogue_mapping(inputs, context, parameters)
 
 \item{context}{Rule context containing the prepared catalogue mappings.}
 
-\item{parameters}{Rule parameters containing the ROS catalogue table ID as \code{target}.}
+\item{parameters}{Rule parameters containing the ROS catalogue table ID as
+\code{target} and optional \code{fallbacks} keyed by the submitted source code.}
 }
 \value{
 The mapped code, \code{NULL} for missing input, or an unresolved diagnostic.

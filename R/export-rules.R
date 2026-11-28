@@ -50,7 +50,8 @@ copy_source_value <- function(inputs, context, parameters) {
 #' Map an ObServe catalogue value to a ROS code
 #' @param inputs ObServe identifier supplied as `value`.
 #' @param context Rule context containing the prepared catalogue mappings.
-#' @param parameters Rule parameters containing the ROS catalogue table ID as `target`.
+#' @param parameters Rule parameters containing the ROS catalogue table ID as
+#'   `target` and optional `fallbacks` keyed by the submitted source code.
 #' @return The mapped code, `NULL` for missing input, or an unresolved diagnostic.
 #' @keywords internal
 resolve_catalogue_mapping <- function(inputs, context, parameters) {
@@ -58,6 +59,16 @@ resolve_catalogue_mapping <- function(inputs, context, parameters) {
     parameters$target, inputs$value)
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
   if (identical(mapped$status, "missing_input")) return(NULL)
+  if (!is.null(parameters$fallbacks) && identical(mapped$status, "no_match") &&
+      identical(mapped$stage, "target")) {
+    submitted <- mapped$correspondence_values[[1L]]
+    fallback <- parameters$fallbacks[[submitted]]
+    if (!is.null(fallback)) {
+      target <- context$resources$ros_references[[paste0("code_lists/", parameters$target, "/code")]]
+      rows <- form.references::reference_match_rows(target, fallback)[[1L]]
+      if (length(rows) == 1L) return(target$data$code[[rows]])
+    }
+  }
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
     message = paste0("Review the ObServe correspondence for ", parameters$target, "."),
     details = list(source_value = mapped$source_value,

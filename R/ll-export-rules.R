@@ -61,6 +61,32 @@ row_group_bait_compositions <- function(inputs, context, parameters) {
     details = list(compositions = details))
 }
 
+#' Select catches with a resolved ROS species
+#' @param inputs ObServe catch records for the trip.
+#' @param context Rule context with the species configuration, prepared catalogues and identity cache.
+#' @param parameters Arguments supplied by the export engine.
+#' @return One source row index per resolved catch, with a warning for skipped catches.
+#' @keywords internal
+row_select_catches_with_resolved_species <- function(inputs, context, parameters) {
+  catches <- inputs$records
+  species_field <- context$resources$export_configuration$sheets[["E-SET-CATCHES"]]$fields$species
+  species_ids <- unique(catches$species)
+  resolved <- vapply(species_ids, function(id) {
+    is.character(resolve_catalogue_mapping(list(value = id), context, species_field$parameters))
+  }, logical(1))
+  kept <- catches$species %in% species_ids[resolved]
+  cache_catch_ids(catches[kept, c("fishingSet", "topiaId"), drop = FALSE], context, parameters)
+  groups <- as.list(which(kept))
+  if (all(kept)) return(groups)
+
+  skipped <- catches[!kept, c("fishingSet", "topiaId", "species"), drop = FALSE]
+  catalogue <- context$resources$observe_references[["code_lists/common.species/topiaid"]]$data
+  skipped$faocode <- catalogue$faocode[match(skipped$species, catalogue$topiaid)]
+  list(status = EXPORT_RESULT_STATUS_WARNING, groups = groups,
+    message = "Some catches were skipped because their species could not be mapped.",
+    details = list(catches = skipped))
+}
+
 # Field rules ----------------------------------------------------------------
 
 #' Count distinct sets linked to a fishing operation
@@ -414,7 +440,54 @@ field_sum_bait_proportions <- function(inputs, context, parameters) {
   sum(inputs$bait$proportion)
 }
 
+#' Resolve the detailed ROS fate of an ObServe catch
+#' @param inputs ObServe catch fate ID supplied as `fate`.
+#' @param context Rule context with the previously resolved fate type and prepared catalogues.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The detailed ROS fate code or an unresolved diagnostic.
+#' @keywords internal
+field_resolve_catch_fate_code <- function(inputs, context, parameters) {
+  source <- context$resources$observe_references[["code_lists/ll_common.catchfate/topiaid"]]
+  target <- context$resources$ros_references[["code_lists/refs_biology.fates/code"]]
+  if (is.null(source) || is.null(target))
+    stop("Prepare the ObServe and ROS fate catalogues before exporting catch fates.", call. = FALSE)
+
+  source_rows <- form.references::reference_match_rows(source, inputs$fate)[[1L]]
+  source_fate <- source$data$code[source_rows]
+  codes <- c(ESC = "ES", RET = "UN", DIS = "UN")
+  fate_code <- unname(codes[source_fate])
+  fate_type <- context$target_row[["fate_type"]]
+  if (length(fate_code) == 1L && !is.na(fate_code) &&
+      sum(target$data$type_of_fate_code %in% fate_type & target$data$code %in% fate_code) == 1L)
+    return(fate_code)
+
+  list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
+    message = "Could not resolve a unique ROS fate type and code for the catch.",
+    details = list(observe_fate = source_fate, fate_type = fate_type, fate_code = fate_code))
+}
+
 # Helpers --------------------------------------------------------------------
+
+#' Assign and cache four-digit per-set IDs for the exported catches
+#' @param catches Selected ObServe catch IDs and their parent fishing sets.
+#' @param context Rule context with the export identity cache.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The catch IDs are stored in the identity cache.
+#' @keywords internal
+cache_catch_ids <- function(catches, context, parameters) {
+  order_by_set <- order(catches$fishingSet, catches$topiaId, method = "radix")
+  ordered <- catches[order_by_set, , drop = FALSE]
+  numbers <- sequence(rle(ordered$fishingSet)$lengths)
+  if (any(numbers > 9999L))
+    stop("A fishing set exceeds the four-digit catch ID range.", call. = FALSE)
+
+  context$field <- "catch_id"
+  for (index in seq_len(nrow(ordered))) {
+    form.tools::export_identity_cache_write(list(
+      value = sprintf("%04d", numbers[[index]]), source_id = ordered$topiaId[[index]]),
+      context, parameters)
+  }
+}
 
 #' Resolve recorded ObServe types and sizes against the ROS hook catalogue
 #' @param hooks Data frame with ObServe hook type and size IDs.

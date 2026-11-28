@@ -7,7 +7,8 @@ get_ll_export_row_rules <- function() {
   list(
     light_rows = row_select_sets_with_lights,
     hook_composition_rows = row_group_hook_compositions,
-    bait_composition_rows = row_group_bait_compositions
+    bait_composition_rows = row_group_bait_compositions,
+    catch_rows = row_select_catches_with_resolved_species
   )
 }
 
@@ -36,7 +37,8 @@ get_ll_export_field_rules <- function() {
     hooks_and_terminal_devices_type = field_read_grouped_hook_code,
     hooks_and_terminal_devices_percentage = field_sum_hook_proportions,
     grouped_bait_code = field_read_grouped_bait_code,
-    bait_percentage = field_sum_bait_proportions
+    bait_percentage = field_sum_bait_proportions,
+    fate_code = field_resolve_catch_fate_code
   )
 }
 
