@@ -105,6 +105,37 @@ row_select_measured_specimens <- function(inputs, context, parameters) {
   as.list(candidates[has_parent])
 }
 
+#' Select exported specimens of species of special interest
+#' @param inputs ObServe catch records for the trip.
+#' @param context Rule context with the cached IDs, exported catches and ROS species catalogue.
+#' @param parameters Arguments supplied by the export engine.
+#' @return One source row index per exported SSI specimen.
+#' @keywords internal
+row_select_ssi_specimens <- function(inputs, context, parameters) {
+  read_cached_ids <- function(source_ids, field) {
+    context$field <- field
+    vapply(source_ids, function(id) {
+      cached <- form.tools::export_identity_cache_read(list(source_id = id), context, parameters)
+      if (is.character(cached)) cached else NA_character_
+    }, character(1), USE.NAMES = FALSE)
+  }
+
+  catches <- inputs$records
+  selected <- which(!is.na(read_cached_ids(catches$topiaId, "specimen_id")))
+  if (!length(selected)) return(list())
+
+  species <- context$resources$ros_references[["code_lists/refs_biology.species/code"]]$data
+  ssi_codes <- species$code[species$is_ssi %in% "1"]
+  exported <- context$target_tables[["E-SET-CATCHES"]]
+  ssi_catches <- exported[exported$species %in% ssi_codes, , drop = FALSE]
+
+  set_ids <- read_cached_ids(catches$fishingSet[selected], "set_id")
+  catch_ids <- read_cached_ids(catches$topiaId[selected], "catch_id")
+  ssi_keys <- paste(ssi_catches$set_id, ssi_catches$catch_id, sep = "/")
+  matched <- !is.na(set_ids) & !is.na(catch_ids) & paste(set_ids, catch_ids, sep = "/") %in% ssi_keys
+  as.list(selected[matched])
+}
+
 # Field rules ----------------------------------------------------------------
 
 #' Count distinct sets linked to a fishing operation
@@ -578,6 +609,116 @@ field_resolve_depredation_source <- function(inputs, context, parameters) {
     "At least one recorded predator has no resolved ROS depredation source."
   list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_, message = message,
     details = list(predators = predators))
+}
+
+#' Map the recorded release condition and flag a contradiction with capture
+#' @param inputs ObServe release condition in `value` and the catch fate ID.
+#' @param context Rule context with prepared catalogues and the exported capture condition.
+#' @param parameters Arguments supplied by the export engine.
+#' @return A ROS condition code or a finding.
+#' @keywords internal
+field_resolve_release_condition <- function(inputs, context, parameters) {
+  if (is.null(inputs$value) || is.na(inputs$value) || !nzchar(inputs$value)) {
+    fates <- context$resources$observe_references[["code_lists/ll_common.catchfate/topiaid"]]
+    rows <- form.references::reference_match_rows(fates, inputs$fate)[[1L]]
+    if (identical(fates$data$code[rows], "DIS")) return("UN")
+    return(NULL)
+  }
+
+  release <- resolve_catalogue_mapping(list(value = inputs$value), context,
+    list(target = "refs_biology.individual_conditions"))
+  capture <- context$target_row[["condition_at_capture"]]
+  if (identical(capture, "DE") && is.character(release) &&
+      release %in% c("A0", "A1", "A2", "A3", "AU")) {
+    return(list(status = EXPORT_RESULT_STATUS_WARNING, value = release,
+      message = "The specimen was recorded as dead at capture and alive at release.",
+      details = list(condition_at_capture = capture, condition_at_release = release)))
+  }
+  release
+}
+
+#' Resolve the ROS gear interaction from the recorded ObServe hook position
+#' @param inputs ObServe hook position ID supplied as `value`.
+#' @param context Rule context with prepared position references and correspondences.
+#' @param parameters Arguments supplied by the export engine.
+#' @return A ROS interaction code or a finding for an unresolved recorded position.
+#' @keywords internal
+field_resolve_gear_interaction <- function(inputs, context, parameters) {
+  if (is.null(inputs$value) || is.na(inputs$value) || !nzchar(inputs$value)) return("UK")
+
+  mapped <- resolve_catalogue_mapping(inputs, context, list(target = "refs_biology.gear_interactions"))
+  if (is.list(mapped)) {
+    positions <- context$resources$observe_references[["code_lists/ll_observation.hookposition/topiaid"]]$data
+    position <- match(inputs$value, positions$topiaid)
+    mapped$details$source_code <- positions$code[position]
+    mapped$details$source_label <- positions$label1[position]
+  }
+  mapped
+}
+
+#' Resolve the hook on the branchline linked to a specimen
+#' @param inputs The catch's branchline ID and branchlines in its fishing set.
+#' @param context Rule context containing prepared hook catalogues.
+#' @param parameters Arguments supplied by the export engine.
+#' @return A ROS hook code, a blank value, or a finding for an unresolved linked hook.
+#' @keywords internal
+field_resolve_specimen_hook <- function(inputs, context, parameters) {
+  branchline_id <- inputs$branchline_id
+  if (is.null(branchline_id) || is.na(branchline_id) || !nzchar(branchline_id)) return(NULL)
+
+  row <- match(branchline_id, inputs$branchlines$topiaId)
+  if (is.na(row)) {
+    return(list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_,
+      message = "The linked ObServe branchline was not found in the fishing set.",
+      details = list(branchline_id = branchline_id)))
+  }
+  branchline <- inputs$branchlines[row, , drop = FALSE]
+  hook <- c(branchline$hookType, branchline$hookSize)
+  if (all(is.na(hook) | !nzchar(hook))) return(NULL)
+
+  resolved <- resolve_hook_codes(branchline, context$resources)
+  if (!is.na(resolved$code)) return(resolved$code)
+
+  list(status = EXPORT_RESULT_STATUS_WARNING, value = NA_character_,
+    message = "The linked ObServe branchline has an incomplete or unsupported hook.",
+    details = list(branchline_id = branchline_id, hook_type = resolved$type,
+      hook_size = resolved$size, reason = resolved$reason))
+}
+
+#' Resolve the specimen's leader material from its branchline or fishing set
+#' @param inputs Catch branchline ID, set branchlines and set composition material IDs.
+#' @param context Rule context with the prepared line-material correspondence.
+#' @param parameters Arguments supplied by the export engine.
+#' @return A ROS leader material code or a finding.
+#' @keywords internal
+field_resolve_specimen_leader <- function(inputs, context, parameters) {
+  branchline_row <- match(inputs$branchline_id, inputs$branchlines$topiaId)
+  individual_material <- inputs$branchlines$tracelineType[branchline_row]
+  correspondence <- list(target = "refs_fishery.line_material_types")
+  if (length(individual_material) == 1L && !is.na(individual_material) && nzchar(individual_material))
+    return(resolve_catalogue_mapping(list(value = individual_material), context, correspondence))
+
+  materials <- unique(inputs$compositions)
+  recorded <- !is.na(materials) & nzchar(materials)
+  if (length(materials) == 1L && recorded)
+    return(resolve_catalogue_mapping(list(value = materials), context, correspondence))
+
+  message <- if (sum(recorded) > 1L) "ObServe records mixed leader materials for this set." else
+    "ObServe does not provide a complete leader material for this specimen."
+  list(status = EXPORT_RESULT_STATUS_UNRESOLVED, message = message,
+    details = list(branchline_id = inputs$branchline_id, set_materials = materials))
+}
+
+#' Resolve whether a specimen was brought on board from its catch fate
+#' @param inputs ObServe catch fate supplied as `fate`.
+#' @param context Rule context with the ObServe catch-fate catalogue.
+#' @param parameters Arguments supplied by the export engine.
+#' @return The ROS logical response `"TRUE"` or `"NAV"`.
+#' @keywords internal
+field_resolve_brought_onboard <- function(inputs, context, parameters) {
+  fates <- context$resources$observe_references[["code_lists/ll_common.catchfate/topiaid"]]
+  rows <- form.references::reference_match_rows(fates, inputs$fate)[[1L]]
+  if (identical(fates$data$code[rows], "RET")) "TRUE" else "NAV"
 }
 
 # Helpers --------------------------------------------------------------------

@@ -9,7 +9,8 @@ get_ll_export_row_rules <- function() {
     hook_composition_rows = row_group_hook_compositions,
     bait_composition_rows = row_group_bait_compositions,
     catch_rows = row_select_catches_with_resolved_species,
-    specimen_rows = row_select_measured_specimens
+    specimen_rows = row_select_measured_specimens,
+    ssi_rows = row_select_ssi_specimens
   )
 }
 
@@ -42,7 +43,12 @@ get_ll_export_field_rules <- function() {
     fate_code = field_resolve_catch_fate_code,
     length_component = field_select_specimen_length,
     weight_component = field_resolve_specimen_weight,
-    predator_class = field_resolve_depredation_source
+    predator_class = field_resolve_depredation_source,
+    condition_at_release = field_resolve_release_condition,
+    gear_interaction = field_resolve_gear_interaction,
+    hook_type = field_resolve_specimen_hook,
+    leader_material = field_resolve_specimen_leader,
+    brought_onboard = field_resolve_brought_onboard
   )
 }
 
