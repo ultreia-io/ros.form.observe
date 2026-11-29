@@ -49,8 +49,8 @@ ObServe records the vessel’s trip dates and ports. A separate source for the o
 
 ### O-INFO.5 — Fishing sets conducted
 
-Count each set ID once when its linked activity has code `FO` (fishing operation) in the ObServe
-activity catalogue. Report zero when no sets qualify.
+Count each set ID once when its linked ObServe activity type is flagged for
+observation and allows sets (`observation` and `allowSet`). Report zero when no sets qualify.
 
 ### O-INFO.6 — Fishing sets observed
 

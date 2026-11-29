@@ -1,3 +1,20 @@
+test_that("conducted sets follow the ObServe activity flags", {
+  activity_types <- data.frame(
+    topiaid = c("fishing", "alternate", "logbook-only"),
+    code = c("FO", "OTHER", "LOG"),
+    observation = c("true", "true", "false"),
+    allowset = c("false", "true", "true")
+  )
+  context <- list(resources = list(observe_references = list(
+    "code_lists/ll_common.vesselactivity/topiaid" = list(data = activity_types))))
+  inputs <- list(
+    activities = data.frame(topiaId = c("a", "b", "c"), vesselActivity = activity_types$topiaid),
+    sets = data.frame(topiaId = c("1", "2", "2", "3", "4"), activity = c("a", "b", "b", "b", "c"))
+  )
+
+  expect_identical(field_count_conducted_sets(inputs, context, NULL), 2L)
+})
+
 test_that("floatline slots rank distinct lengths and report omissions once", {
   compositions <- data.frame(
     length = c(45, 18, 9, 18, 27),

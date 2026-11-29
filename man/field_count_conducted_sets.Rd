@@ -2,7 +2,7 @@
 % Please edit documentation in R/ll-export-rules.R
 \name{field_count_conducted_sets}
 \alias{field_count_conducted_sets}
-\title{Count distinct sets linked to a fishing operation}
+\title{Count distinct sets linked to observation activities that allow sets}
 \usage{
 field_count_conducted_sets(inputs, context, parameters)
 }
@@ -17,6 +17,6 @@ field_count_conducted_sets(inputs, context, parameters)
 The count of conducted sets.
 }
 \description{
-Count distinct sets linked to a fishing operation
+Count distinct sets linked to observation activities that allow sets
 }
 \keyword{internal}

@@ -138,7 +138,7 @@ row_select_ssi_specimens <- function(inputs, context, parameters) {
 
 # Field rules ----------------------------------------------------------------
 
-#' Count distinct sets linked to a fishing operation
+#' Count distinct sets linked to observation activities that allow sets
 #' @param inputs Extracted sets and activities for one trip.
 #' @param context Rule context containing the prepared ObServe references.
 #' @param parameters Arguments supplied by the export engine.
@@ -148,11 +148,13 @@ field_count_conducted_sets <- function(inputs, context, parameters) {
   activity_types <- context$resources$observe_references[["code_lists/ll_common.vesselactivity/topiaid"]]$data
   if (is.null(activity_types))
     stop("Prepare the ObServe activity catalogue before counting the conducted sets.", call. = FALSE)
-  fishing_type_ids <- activity_types$topiaid[activity_types$code %in% "FO"]
+  eligible_types <- tolower(activity_types$observation) %in% "true" &
+    tolower(activity_types$allowset) %in% "true"
+  eligible_type_ids <- activity_types$topiaid[eligible_types]
   activities <- inputs$activities
-  fishing_activity_ids <- activities$topiaId[activities$vesselActivity %in% fishing_type_ids]
+  eligible_activity_ids <- activities$topiaId[activities$vesselActivity %in% eligible_type_ids]
   sets <- inputs$sets
-  length(unique(sets$topiaId[sets$activity %in% fishing_activity_ids]))
+  length(unique(sets$topiaId[sets$activity %in% eligible_activity_ids]))
 }
 
 #' Reuse the conducted-set count for the observed-set total
