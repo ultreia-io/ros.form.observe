@@ -237,6 +237,17 @@ field_resolve_trip_equipment <- function(inputs, context, parameters) {
   if (any(inputs$mitigation_types %in% equipment_ids)) "TRUE" else "NAV"
 }
 
+#' Estimate the number of ordinary floats set from the basket count
+#' @param inputs Recorded total number of baskets supplied as `baskets`.
+#' @param context,parameters Arguments supplied by the export engine.
+#' @return One less than the basket count, or `NULL` if the count is missing or nonpositive.
+#' @keywords internal
+field_calculate_total_floats <- function(inputs, context, parameters) {
+  baskets <- inputs$baskets
+  if (!isTRUE(baskets > 0L)) return(NULL)
+  baskets - 1L
+}
+
 #' Select one of the three most-used floatline lengths for a set
 #' @param inputs Floatline composition rows with lengths in metres and proportions.
 #' @param context Rule context supplied by the export engine.

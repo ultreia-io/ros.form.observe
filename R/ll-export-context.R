@@ -24,6 +24,7 @@ get_ll_export_field_rules <- function() {
     identification_flag_or_chartering_state = field_resolve_vessel_flag,
     licensed_target_species = field_resolve_licensed_targets,
     trip_equipment = field_resolve_trip_equipment,
+    number_total_floats_set = field_calculate_total_floats,
     floatline_length = field_select_floatline_length,
     leader_material_type = field_resolve_leader_material_type,
     leader_material_percentage = field_sum_leader_material_proportions,
