@@ -39,11 +39,11 @@ sheets:
           sets: {sheet: ll_observation.fishingSet, fields: [topiaId, activity], within: ll_common.trip}
         note: O-INFO.5
       observed_trip_summary_number_fishing_sets_observed: {note: O-INFO.6}
-      observed_trip_summary_number_of_days_searching: {status: pending, note: O-INFO.7}
-      observed_trip_summary_number_of_days_actively_fishing: {status: pending, note: O-INFO.7}
-      observed_trip_summary_number_of_days_in_fishing_area: {status: pending, note: O-INFO.7}
-      observed_trip_summary_number_of_days_transiting: {status: pending, note: O-INFO.7}
-      observed_trip_summary_number_of_days_lost: {status: pending, note: O-INFO.7}
+      observed_trip_summary_number_of_days_searching: {status: omitted, note: O-INFO.7}
+      observed_trip_summary_number_of_days_actively_fishing: {status: omitted, note: O-INFO.7}
+      observed_trip_summary_number_of_days_in_fishing_area: {status: omitted, note: O-INFO.7}
+      observed_trip_summary_number_of_days_transiting: {status: omitted, note: O-INFO.7}
+      observed_trip_summary_number_of_days_lost: {status: omitted, note: O-INFO.7}
       observed_trip_summary_reasons_for_days_lost_reason_1: {status: unavailable, note: O-INFO.8}
       observed_trip_summary_reasons_for_days_lost_reason_2: {status: unavailable, note: O-INFO.8}
       observed_trip_summary_reasons_for_days_lost_reason_3: {status: unavailable, note: O-INFO.8}
@@ -364,7 +364,10 @@ sheets:
         rule: copy
         inputs:
           value: {field: totalHooksCount}
-      number_total_floats_set: {status: pending, note: E-SET.7}
+      number_total_floats_set:
+        inputs:
+          baskets: {field: totalBasketsCount}
+        note: E-SET.7
       number_radio_dhan_buoys_set: {status: unavailable, note: E-SET.8}
       floatline_length_1_m:
         rule: floatline_length
@@ -658,19 +661,8 @@ sheets:
         rule: identity_from_cache
         inputs:
           source_id: {sheet: ll_observation.fishingSet, field: topiaId}
-      branchline_configuration_id:
-        status: pending
-        rule: configuration_link
-        inputs:
-          branchlines: {field: topiaId, within: ll_observation.fishingSet}
-          configurations: {sheet: ll_observation.branchlinesComposition, field: topiaId, within: ll_observation.fishingSet}
-        note: E-SET-HAULING-BITEOFFS.2
-      branchline_number_of_biteoffs:
-        status: pending
-        rule: unresolved
-        inputs:
-          branchlines: {fields: [topiaId, traceCutOff, hookLost], within: ll_observation.fishingSet}
-        note: E-SET-HAULING-BITEOFFS.3
+      branchline_configuration_id: {status: omitted, note: E-SET-HAULING-BITEOFFS.2}
+      branchline_number_of_biteoffs: {status: omitted, note: E-SET-HAULING-BITEOFFS.3}
   E-SET-CATCHES:
     rows:
       rule: catch_rows
