@@ -59,7 +59,14 @@ convention applies to both `OB` and `SR` trips.
 
 ### O-INFO.7 — Activity days
 
-Agree how recorded activities map to searching, active fishing, time in the fishing area, transit and lost days. Define how to calculate the duration of each activity, handle overlaps and set day boundaries.
+Philippe used the trip's inclusive calendar days within the reporting year for days
+searching, and the number of sets conducted for days actively fishing. He left days
+in the fishing area and days transiting blank and set days lost to zero.
+
+Leave all five optional fields blank. ObServe records fishing operations, but the
+available activity records do not give reliable durations for these categories or
+confirm how many days were lost. A calculation would need agreed activity durations,
+rules for overlaps and day boundaries.
 
 ### O-INFO.8 — Reasons for days lost
 
@@ -269,13 +276,13 @@ between buoy clips, so leave the buoy clip-on time blank.
 
 ### E-SET.7 — Total floats
 
-Philippe calculated the number of floats as `totalBasketsCount - 1`. ROS counts the floats
-deployed during the set and excludes radio and dhan buoys.
+Use Philippe's `totalBasketsCount - 1` formula as a provisional estimate of ordinary
+floats. ROS excludes radio and dhan buoys from this count. Leave the field blank
+when the recorded basket count is missing or nonpositive.
 
-Confirm with Philippe whether there is exactly one ordinary float between each pair of
-consecutive baskets, whether any ordinary floats are deployed at the ends, and whether a
-radio or dhan buoy ever replaces an ordinary float between baskets. Keep this optional field
-pending until the formula is confirmed.
+Confirm with Philippe whether there is exactly one ordinary float between each pair
+of consecutive baskets, whether ordinary floats are deployed at the ends, and whether
+a radio or dhan buoy can replace an ordinary float between baskets.
 
 ### E-SET.8 — Radio and dhan buoys
 
