@@ -150,10 +150,10 @@ test_that("hook rows use actual sizes and group only within a set", {
 })
 
 test_that("catch fate codes are checked against the resolved fate type", {
-  observe_fates <- form.references::reference_index(data.frame(
+  observe_fates <- form.model::build_lookup_index(data.frame(
     topiaid = c("escaped", "retained", "discarded"), code = c("ESC", "RET", "DIS")),
     "topiaid", ignore_case = FALSE)
-  ros_fates <- form.references::reference_index(data.frame(
+  ros_fates <- form.model::build_lookup_index(data.frame(
     type_of_fate_code = c("DI", "DI", "RE"), code = c("ES", "UN", "UN")), "code")
   context <- list(resources = list(
     observe_references = list("code_lists/ll_common.catchfate/topiaid" = observe_fates),
@@ -216,7 +216,7 @@ test_that("multiple specimen weights produce one finding and leave all weight fi
 
 test_that("an unknown ObServe weight reference produces a finding and keeps the weight", {
   weights <- data.frame(topiaId = "weight-1", weight = 20.5, weightMeasureType = "missing-type")
-  types <- form.references::reference_index(data.frame(topiaid = "known-type"), "topiaid")
+  types <- form.model::build_lookup_index(data.frame(topiaid = "known-type"), "topiaid")
   context <- list(resources = list(observe_references = list("code_lists/common.weightmeasuretype/topiaid" = types)))
   rule <- get_ll_export_field_rules()$weight_component
 
@@ -258,7 +258,7 @@ test_that("SSI requires a cached specimen and uses the species of the correct se
 })
 
 test_that("missing SSI release condition defaults to unknown only for discards", {
-  fates <- form.references::reference_index(
+  fates <- form.model::build_lookup_index(
     data.frame(topiaid = c("discarded", "escaped", "retained"), code = c("DIS", "ESC", "RET")),
     "topiaid")
   context <- list(resources = list(observe_references = list("code_lists/ll_common.catchfate/topiaid" = fates)))
@@ -318,7 +318,7 @@ test_that("SSI leader fallback reports missing and mixed set materials", {
 })
 
 test_that("SSI boarding uses the retained-on-board fate", {
-  fates <- form.references::reference_index(
+  fates <- form.model::build_lookup_index(
     data.frame(topiaid = c("retained", "discarded", "escaped", "unknown"),
       code = c("RET", "DIS", "ESC", "UNK")), "topiaid")
   context <- list(resources = list(observe_references = list("code_lists/ll_common.catchfate/topiaid" = fates)))

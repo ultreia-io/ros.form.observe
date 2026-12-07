@@ -1,5 +1,5 @@
 test_that("the trip ID follows the ROS parent keys and retains the ObServe source ID", {
-  model <- ros.form.model::ros_form(ros.form.model::ROS_FORM_LL, "4.2.0")
+  model <- ros.form.model::load_ros_form_model(ros.form.model::ROS_GEAR_LL, "4.2.0")
   provisional_id <- "trip#1"
   source_rows <- list("O-INFO" = list(list(keys = provisional_id)))
   export_result <- list(
@@ -54,13 +54,13 @@ test_that("trip key propagation follows key positions when field names differ", 
 test_that("the shared port country rule supports the longline and purse-seine fields", {
   ports <- data.frame(code = "REUREU", country_code = "REU")
   export_context <- list(ros_references = list(
-    "code_lists/refs_admin.ports/code" = form.references::reference_index(ports, column = "code")))
+    "code_lists/refs_admin.ports/code" = form.model::build_lookup_index(ports, column = "code")))
   fill_port_countries <- get_finalization_rules()$port_countries
   port_type <- c(ll = "port", ps = "in_port")
 
   for (gear in names(port_type)) {
-    model <- ros.form.model::ros_form(gear, "4.2.0")
-    fields <- names(form.model::form_sheets(model)[["V-TRIP"]]$fields)
+    model <- ros.form.model::load_ros_form_model(gear, "4.2.0")
+    fields <- names(form.model::get_form_sheets(model)[["V-TRIP"]]$fields)
     prefix <- paste0("vessel_", c("departure", "return"), "_", port_type[[gear]])
     port_fields <- paste0(prefix, "_port")
     country_fields <- paste0(prefix, "_country")

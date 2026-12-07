@@ -15,7 +15,7 @@ test_that("public API extraction saves each CSV response byte for byte", {
   config <- api_config(directory)
   withr::local_envvar(TEST_OBSERVE_PASSWORD = "test-password")
   resources <- system.file("10.0", "ll", package = "ros.form.observe", mustWork = TRUE)
-  definitions <- form.model::form_sheets(form.model::read_form_model(file.path(resources, "form.yaml")))
+  definitions <- form.model::get_form_sheets(form.model::read_form_model(file.path(resources, "form.yaml")))
   csv_response <- '"id","note","count"\r\n"001","","0"\r\n"002",,\r\n"003","caf\u00e9 ""test""\nnext",\r\n'
   requests <- list()
   httr2::local_mocked_responses(function(req) {
@@ -47,7 +47,7 @@ test_that("public API CSV extraction retains headers when queries return no rows
   config <- api_config(directory)
   withr::local_envvar(TEST_OBSERVE_PASSWORD = "test-password")
   resources <- system.file("10.0", "ll", package = "ros.form.observe", mustWork = TRUE)
-  definitions <- form.model::form_sheets(form.model::read_form_model(file.path(resources, "form.yaml")))
+  definitions <- form.model::get_form_sheets(form.model::read_form_model(file.path(resources, "form.yaml")))
   headers <- lapply(definitions, function(sheet) paste0('"', paste(names(sheet$fields), collapse = '","'), '"\r\n'))
   responses <- c(list(api_response('{"authenticationToken":"test-token"}')),
     lapply(headers, api_response, content_type = "text/csv"), list(api_response("{}")))
