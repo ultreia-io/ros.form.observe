@@ -266,14 +266,14 @@ sheets:
     fields:
       observed_trip_id:
         rule: identity_from_cache
-      branchline_configurations_configuration_id:
+      branchline_configuration_id:
         rule: copy
         inputs:
           value: {field: topiaId}
-      branchline_configurations_section_id: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
-      branchline_configurations_material_type: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
-      branchline_configurations_length_m: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
-      branchline_configurations_diameter_cm: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_section_id: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_material_type: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_length_m: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
+      branchline_diameter_cm: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
       additional_branchline_details_storage_1: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
       additional_branchline_details_storage_2: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
       additional_branchline_details_storage_3: {status: omitted, note: G-CONFIG-BRANCHLINES.1}
