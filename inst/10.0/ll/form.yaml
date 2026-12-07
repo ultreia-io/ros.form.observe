@@ -15,47 +15,7 @@
 # parent_key describes ownership; optional catch links to section/basket/branchline remain fields.
 # Country, species-group and gear-characteristic metadata are transitive catalogue dependencies.
 schema_version: "1.0.0"
-form: {id: ll, version: "10.0"}
-references:
-  code_lists:
-    - common.country
-    - common.dataquality
-    - common.fpazone
-    - common.gear
-    - common.gearcharacteristic
-    - common.gearcharacteristiclistitem
-    - common.gearcharacteristictype
-    - common.harbour
-    - common.ocean
-    - common.sex
-    - common.sizemeasuremethod
-    - common.sizemeasuretype
-    - common.species
-    - common.speciesgroup
-    - common.weightmeasuremethod
-    - common.weightmeasuretype
-    - ll_common.baitsettingstatus
-    - ll_common.baittype
-    - ll_common.catchfate
-    - ll_common.healthstatus
-    - ll_common.hooksize
-    - ll_common.hooktype
-    - ll_common.lightstickscolor
-    - ll_common.lightstickstype
-    - ll_common.linetype
-    - ll_common.mitigationtype
-    - ll_common.observationmethod
-    - ll_common.program
-    - ll_common.settingshape
-    - ll_common.triptype
-    - ll_common.vesselactivity
-    - ll_observation.baithaulingstatus
-    - ll_observation.hookposition
-    - ll_observation.maturitystatus
-    - ll_observation.stomachfullness
-  registries:
-    - common.person
-    - common.vessel
+form: {id: ll, version: "10.0", kind: tabular}
 sheets:
   # Source: ll_common.trip.
   ll_common.trip:
