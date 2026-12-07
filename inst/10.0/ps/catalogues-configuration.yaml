@@ -1,0 +1,697 @@
+# ObServe 10.0 PS catalogue definitions shared by ROS target versions.
+# Lookup definitions come from the 20261112T184113Z reference snapshot.
+# Includes common tables and ps_* schemas only.
+schema_version: "1.0.0"
+catalogues:
+  code_lists:
+    label: ObServe PS code lists
+    tables:
+      common.country:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.dataquality:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.enginemake:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.fpazone:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.gear:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.gearcharacteristic:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.gearcharacteristiclistitem:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.gearcharacteristictype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.harbour:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.hullmaterial:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.ocean:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.organism:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.sex:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.sizemeasuremethod:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.sizemeasuretype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.species:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.speciesgroup:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.speciesgroupreleasemode:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.specieslist:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.vesseltype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.weightmeasuremethod:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.weightmeasuretype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.wind:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.acquisitionstatus:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.objectmaterial:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.objectmaterialtype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.objectoperation:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.observedsystem:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.program:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.reasonfornofishing:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.reasonfornullset:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.sampletype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.schooltype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.speciesfate:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.transmittingbuoyoperation:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.transmittingbuoyownership:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.transmittingbuoytype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.vesselactivity:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.weightcategory:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_common.wellcontentstatus:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_landing.destination:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_landing.fate:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_localmarket.batchcomposition:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_localmarket.batchweighttype:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_localmarket.buyer:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_localmarket.packaging:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_logbook.informationsource:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_logbook.samplequality:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_logbook.setsuccessstatus:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_logbook.wellsamplingconformity:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_logbook.wellsamplingstatus:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.catchreleaseconformity:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.catchreleasehandlingplace:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.catchreleasestatus:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.catchreleasingtime:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.detectionmode:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.informationsource:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.reasonfordiscard:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.speciesstatus:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      ps_observation.surroundingactivity:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+  registries:
+    label: ObServe PS registries
+    tables:
+      common.lengthlengthparameter:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+      common.lengthweightparameter:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+      common.person:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+      common.shipowner:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+      common.vessel:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
+        label1: {matching: name}
+        label2: {matching: name}
+        label3: {matching: name}
+        label4: {matching: name}
+        label5: {matching: name}
+        label6: {matching: name}
+        label7: {matching: name}
+        label8: {matching: name}
+      common.vesselsizecategory:
+        topiaid: {ignore_case: false}
+        code: {ignore_case: false}
