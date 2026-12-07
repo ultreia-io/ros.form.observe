@@ -15,22 +15,34 @@ Choose an existing database connection or the ObServe public SQL API.
 
 All use the existing ObServe 10.0 queries and pass the selected trip ID to every sheet query.
 
+## Inspect the bundled source model
+
+The installed package includes the tabular source definition for longline trips.
+Inspect the first sheet names before connecting to ObServe.
+
+```{r source-model}
+source_path <- system.file("10.0", "ll", "form.yaml",
+  package = "ros.form.observe", mustWork = TRUE)
+source_model <- form.model::read_form_model(source_path)
+head(names(form.model::get_form_sheets(source_model)))
+```
+
 ## Select the source version, gear and trip
 
-```{r source-model, eval=FALSE}
+```{r, eval=FALSE}
 # Select the packaged ObServe schema version.
 observe_version <- ros.form.observe::OBSERVE_VERSION_10_0
 # Select longline source tables.
-gear <- ros.form.model::ROS_FORM_LL
+gear <- ros.form.model::ROS_GEAR_LL
 # Supply a trip ID selected by the calling application.
 trip_id <- "REPLACE_WITH_TRIP_TOPIA_ID"
 # Choose an existing directory in which to store extracted trips.
 trip_root_directory <- "/path/to/extracted"
 ```
 
-Each extraction selects one gear. The reader uses `<observe_version>/<gear>/form.yaml` and its sibling `sql/` directory.
+Each extraction selects one gear. The reader uses `<observe_version>/<gear>/form.yaml` and its sibling `sql/` directory. The source model declares `form.kind: tabular`. Each entry describes a table extracted to CSV, with data starting at row 2 after the header.
 
-Trip selection, reference retrieval and ROS transformations are separate from this operation.
+Trip selection, catalogue retrieval and ROS transformations are separate from this operation.
 
 ## Direct database connection
 
@@ -50,7 +62,7 @@ password: !env OBSERVE_DB_PASSWORD
 
 Set `OBSERVE_DB_PASSWORD` in the R session before opening the connection.
 
-```{r postgresql-load, eval=FALSE}
+```{r, eval=FALSE}
 # Open PostgreSQL with the application-owned YAML configuration.
 open_observe_postgresql <- function() {
   db.tools::db_connect_from_yaml(RPostgres::Postgres(), "observe-postgresql.yaml")
@@ -76,7 +88,7 @@ trip_directory <- db.tools::with_db_connection(open_observe_postgresql, function
 
 Copy the packaged API configuration, then set its URL, login and database name.
 
-```{r api-config, eval=FALSE}
+```{r, eval=FALSE}
 # Copy the configuration template without overwriting an existing local file.
 file.copy(system.file("config", "observe-api.example.yaml", package = "ros.form.observe"),
   "observe-api.yaml", overwrite = FALSE)
@@ -88,7 +100,7 @@ The YAML declares `password: !env OBSERVE_API_PASSWORD`; it contains no literal 
 
 An existing keyring can supply the password instead of the prompt:
 
-```{r api-keyring, eval=FALSE}
+```{r, eval=FALSE}
 # Read an existing keyring entry into the session variable declared by the YAML.
 ros.form.observe::observe_public_api_set_password("observe-api.yaml",
   prompt = function(label) keyring::key_get("observe-api"))
@@ -96,7 +108,7 @@ ros.form.observe::observe_public_api_set_password("observe-api.yaml",
 
 The password stays in the current R process until cleared or R exits. No persistent keyring entry is created.
 
-```{r api-load, eval=FALSE}
+```{r, eval=FALSE}
 # Create an API connection provider from the local YAML configuration.
 connection_provider <- function() ros.form.observe::observe_public_api_connect_from_yaml("observe-api.yaml")
 # Open one API session and close it after success or failure.
@@ -115,12 +127,12 @@ The session object retains its token, not its password. Its print method omits c
 
 Use the directory from either extraction example. The CSV reader uses the form model to check headers and convert fields.
 
-```{r load-trip-csv, eval=FALSE}
+```{r, eval=FALSE}
 # Load the packaged ObServe 10.0 longline form model.
 observe_form_model <- form.model::read_form_model(
   file.path(
     ros.form.observe::OBSERVE_VERSION_10_0,
-    ros.form.model::ROS_FORM_LL,
+    ros.form.model::ROS_GEAR_LL,
     "form.yaml"
   ),
   package = "ros.form.observe"

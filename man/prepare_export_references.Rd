@@ -10,16 +10,11 @@ prepare_export_references(export_context)
 \item{export_context}{Context from \code{\link[=load_export_context]{load_export_context()}}.}
 }
 \value{
-The context with the reference configurations, tables, indexes and
+The context with the catalogue tables, indexes and
 prepared mapping added, along with the reference resources for the selected
 gear. Pass this context as \code{resources} to export rules that use the prepared
 catalogues or correspondences.
 }
 \description{
 Prepare the references shared by trips in an export
-}
-\details{
-Uses saved catalogue snapshots when available. Otherwise it retrieves
-the required tables and saves them before preparing lookups. Form and mapping
-lookups use the same tables in memory. A prepared context can be reused.
 }

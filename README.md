@@ -2,7 +2,7 @@
 
 Trip extraction saves one CSV per source table through a database connection or the ObServe public API.
 
-See `vignettes/source-loading.Rmd` for YAML configuration, session credentials and one-trip examples.
+See `inst/doc/source-loading.md` for YAML configuration, session credentials and one-trip examples.
 
 [![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/ros.form.observe/Build.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/ros.form.observe/actions/workflows/Build.yaml?query=branch%3Adevelop)
 [![Website](https://img.shields.io/badge/website-documentation-blue?logo=readthedocs&logoColor=white)](https://ultreia-io.github.io/ros.form.observe/index.html)
@@ -18,20 +18,13 @@ See `vignettes/source-loading.Rmd` for YAML configuration, session credentials a
 
 > `ros.form.observe` populates ROS forms from ObServe data.
 
-Read the [Terminology](https://ultreia-io.github.io/ros.form.observe/articles/terminology.html) for the concepts used here.
+Read the [Terminology](https://ultreia-io.github.io/ros.form.observe/terminology.html) for the concepts used here.
 
 A ROS form is an Excel workbook used to report observations from fishing trips.
 
 ObServe records the source observations. This package connects those records to the fields of the selected ROS form.
 
 The design separates shared export operations from the mappings specific to longline and purse-seine forms.
-
-## Related packages
-
-* [ros.form.model](https://github.com/ultreia-io/ros.form.model) supplies versioned ROS form definitions.
-* [ros.form.references](https://github.com/ultreia-io/ros.form.references) supplies reference catalogues and lookups.
-* [form.tools](https://github.com/ultreia-io/form.tools) populates Excel form templates.
-* [ros.form.validation](https://github.com/ultreia-io/ros.form.validation) validates populated ROS forms.
 
 ## Installation
 
@@ -60,7 +53,7 @@ pak::pak("ultreia-io/ros.form.observe@develop")
 
 ## Getting started
 
-Follow the [Getting started guide](https://ultreia-io.github.io/ros.form.observe/articles/ros.form.observe.html)
+Follow the [Getting started guide](https://ultreia-io.github.io/ros.form.observe/ros.form.observe.html)
 to understand the export scope and the role of the related packages.
 
 ## Live example
@@ -69,7 +62,7 @@ Follow [Prepare the export][live-example] to set up the inputs, catalogues and O
 
 Then select, extract and load trips through the [public API][ll-trip-public-api] or [PostgreSQL][ll-trip-postgresql].
 
-[live-example]: https://ultreia-io.github.io/ros.form.observe/articles/live-example/01_prepare_export.html
+[live-example]: https://ultreia-io.github.io/ros.form.observe/01_prepare_export.html
 
 ## Load source data
 
@@ -79,8 +72,8 @@ Use `observe_public_api_extract_trip_csv()` with an ObServe public API session.
 
 The [trip-loading guide][source-loading] covers PostgreSQL and the public API.
 
-[ll-trip-public-api]: https://ultreia-io.github.io/ros.form.observe/articles/live-example/02_extracting_trips_public_api.html
-[ll-trip-postgresql]: https://ultreia-io.github.io/ros.form.observe/articles/live-example/02_extracting_trips_postgresql.html
+[ll-trip-public-api]: https://ultreia-io.github.io/ros.form.observe/02_extracting_trips_public_api.html
+[ll-trip-postgresql]: https://ultreia-io.github.io/ros.form.observe/02_extracting_trips_postgresql.html
 [source-loading]: https://ultreia-io.github.io/ros.form.observe/articles/source-loading.html
 
 ## Further information
@@ -88,3 +81,9 @@ The [trip-loading guide][source-loading] covers PostgreSQL and the public API.
 * [Function reference](https://ultreia-io.github.io/ros.form.observe/reference/index.html).
 * [Contributing](https://ultreia-io.github.io/ros.form.observe/CONTRIBUTING.html).
 * [Maintainer guide](https://ultreia-io.github.io/ros.form.observe/DEVELOPMENT.html).
+
+## Related packages
+
+* [ros.form.model](https://ultreia-io.github.io/ros.form.model/) supplies versioned ROS form definitions and catalogue configuration.
+* [form.tools](https://ultreia-io.github.io/form.tools/) populates Excel form templates.
+* [ros.form.validation](https://ultreia-io.github.io/ros.form.validation/) validates populated ROS forms.

@@ -2,7 +2,7 @@
 % Please edit documentation in R/export-catalogues.R
 \name{prepare_observe_catalogue}
 \alias{prepare_observe_catalogue}
-\title{Prepare the catalogue snapshot for ObServe source data}
+\title{Prepare the catalogue for ObServe source data}
 \usage{
 prepare_observe_catalogue(export_settings)
 }
@@ -10,14 +10,13 @@ prepare_observe_catalogue(export_settings)
 \item{export_settings}{Export settings from \code{\link[=export_settings]{export_settings()}}.}
 }
 \value{
-The absolute path to the ObServe catalogue snapshot.
+The verified ObServe tables grouped by catalogue.
 }
 \description{
-Prepare the catalogue snapshot for ObServe source data
+Prepare the catalogue for ObServe source data
 }
 \details{
 Selects the tables required by the ObServe form model, the
 source lookups for the mapping and the export rules.
 The workspace source settings supply the catalogue locations.
-Reuses an existing snapshot after checking that it has the required tables.
 }

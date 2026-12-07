@@ -2,7 +2,7 @@
 % Please edit documentation in R/export-catalogues.R
 \name{prepare_ros_catalogue}
 \alias{prepare_ros_catalogue}
-\title{Prepare the catalogue snapshot for the target ROS version}
+\title{Prepare the catalogue for the target ROS version}
 \usage{
 prepare_ros_catalogue(export_settings)
 }
@@ -10,13 +10,12 @@ prepare_ros_catalogue(export_settings)
 \item{export_settings}{Export settings from \code{\link[=export_settings]{export_settings()}}.}
 }
 \value{
-The absolute path to the ROS catalogue snapshot.
+The verified ROS tables grouped by catalogue.
 }
 \description{
-Prepare the catalogue snapshot for the target ROS version
+Prepare the catalogue for the target ROS version
 }
 \details{
 Selects the tables required by the ROS form model and the target
 mapping. The workspace source settings supply the catalogue locations.
-Reuses an existing snapshot after verifying its required tables.
 }

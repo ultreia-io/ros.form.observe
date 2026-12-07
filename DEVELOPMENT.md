@@ -13,7 +13,7 @@ The files organize functions in one package namespace. You do not source each fi
 | `observe-trip-selection.R`   | Select longline trip IDs.                    |
 | `observe-csv-extraction.R`   | Extract ObServe source tables to CSV.        |
 | `export-settings.R`          | Define run settings and prepare input files. |
-| `export-catalogues.R`        | Save the reference tables an export needs.   |
+| `export-catalogues.R`        | Save the catalogue tables an export needs.   |
 | `export-context.R`           | Load shared inputs and select rules by gear. |
 | `ll-export-context.R`        | Register LL rules and prepare their inputs.  |
 | `export-runner.R`            | Prepare batches, extract trips and run exports. |
@@ -58,7 +58,7 @@ Archives and check output stay in `build/`.
 
 Review coverage gaps for missing behaviour. Check installed resources, runnable examples, and website navigation.
 
-Check source mappings, reference matching and generated forms before a release.
+Check source mappings, catalogue matching and generated forms before a release.
 
 ## GitHub Release
 
@@ -120,7 +120,3 @@ devtools::submit_cran()
 This manual route rebuilds from the release tag. CI submits the existing GitHub archive unchanged.
 
 Confirm CRAN's email, then wait for its checks and response.
-
-## License
-
-GPL-3. See [LICENSE](LICENSE).

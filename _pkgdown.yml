@@ -8,43 +8,74 @@ news:
   cran_dates: false
 navbar:
   structure:
-    left: [intro, reference, articles, news, coverage, community]
-    right: [search, github, lightswitch]
+    left:
+      - docs
+      - guides
+      - reference
+      - news
+      - coverage
+      - community
+    right:
+      - search
+      - github
+      - lightswitch
   components:
-    articles:
-      text: Articles
+    docs:
+      text: Docs
       menu:
-        - text: Live example — Prepare the export
-          href: articles/live-example/01_prepare_export.html
-        - text: Architecture topics — 01 to 09
-          href: articles/export-design.html
-        - text: Short reviews - start here
-          href: articles/06-source-coverage/ll-sheet-summaries.html
+        - text: Terminology
+          href: terminology.html
+        - text: Export design
+          href: export-design.html
+        - text: Export design summary
+          href: export-design-summary.html
+        - text: 01 — Trip selection
+          href: 01-trip-selection.html
+        - text: 02 — Data extraction
+          href: 02-data-extraction.html
+        - text: 03 — Catalogues
+          href: 03-references.html
+        - text: 04 — Code lists
+          href: 04-references-code-lists.html
+        - text: 05 — Registries
+          href: 05-references-registries.html
+        - text: 06 — Source coverage
+          href: 06-source-coverage.html
+        - text: 'Short reviews: start here'
+          href: ll-sheet-summaries.html
+        - text: 07 — Reporting
+          href: 07-reporting.html
+        - text: 08 — Files and failures
+          href: 08-files-and-failures.html
+        - text: 09 — Database import
+          href: 09-database-import.html
+        - text: LL workbook to ROS database summary
+          href: ll-database-import-summary.html
         - text: Discussion with Emmanuel
-          href: articles/discussions/emmanuel-discussion.html
-        - text: Discussion with IRD
-          href: articles/discussions/ird-discussion.html
-        - text: Export design - short
-          href: articles/export-design-summary.html
-        - text: Database overview - short
-          href: articles/09-database-import/ll-database-import-summary.html
-        - text: Source data - short
-          href: articles/06-source-coverage/ll-live-data-coverage-summary.html
-        - text: "-------"
-        - text: Detailed sheet reviews
-          href: articles/06-source-coverage/ll-sheet-reviews.html
-        - text: Detailed database overview
-          href: articles/09-database-import/ll-database-import.html
-        - text: Detailed export design
-          href: articles/export-design.html
-        - text: All articles
-          href: articles/index.html
+          href: emmanuel-discussion.html
+        - text: Discussion avec l’IRD
+          href: ird-discussion.html
+    guides:
+      text: Guides
+      menu:
+        - text: Getting started
+          href: ros.form.observe.html
+        - text: Getting started summary
+          href: ros.form.observe-summary.html
+        - text: Load an ObServe trip
+          href: articles/source-loading.html
+        - text: 01 — Prepare the export
+          href: 01_prepare_export.html
+        - text: 02 — Extract longline trips with the public API
+          href: 02_extracting_trips_public_api.html
+        - text: 02 — Extract longline trips with PostgreSQL
+          href: 02_extracting_trips_postgresql.html
+    reference:
+      text: R API
+      href: reference/index.html
     coverage:
       text: Coverage
       href: https://app.codecov.io/gh/ultreia-io/ros.form.observe
-    intro:
-      text: Start here
-      href: articles/06-source-coverage/ll-sheet-summaries.html
     community:
       text: Community
       menu:
@@ -56,117 +87,12 @@ navbar:
           href: SECURITY.html
         - text: Code of conduct
           href: CODE_OF_CONDUCT.html
+
 articles:
-  - title: Live example
-    navbar: ~
-    contents:
-      - articles/live-example/01_prepare_export
-      - articles/live-example/02_extracting_trips_public_api
-      - articles/live-example/02_extracting_trips_postgresql
-  - title: Architecture overview
-    navbar: ~
-    contents:
-      - articles/export-design-summary
-      - articles/export-design
-  - title: 01 — Trip selection
-    navbar: ~
-    contents:
-      - articles/01-trip-selection/index
-  - title: 02 — Data extraction
-    navbar: ~
+  - title: Guides
     contents:
       - source-loading
-      - articles/02-data-extraction/index
-      - articles/02-data-extraction/ps-extraction
-  - title: 03 — References
-    navbar: ~
-    contents:
-      - articles/03-references/index
-      - articles/03-references/mapping-design
-  - title: 04 — References - Code lists
-    navbar: ~
-    contents:
-      - articles/04-references-code-lists/index
-      - articles/04-references-code-lists/ll-reference-correspondences-summary
-      - articles/04-references-code-lists/ll-reference-correspondences
-  - title: 05 — References - Registries
-    navbar: ~
-    contents:
-      - articles/05-references-registries/index
-  - title: 06 — Source coverage
-    navbar: ~
-    contents:
-      - articles/06-source-coverage/index
-      - articles/06-source-coverage/export-configuration
-      - articles/06-source-coverage/ll-export-decisions
-      - articles/06-source-coverage/ll-00-meta-summary
-      - articles/06-source-coverage/ll-01-o-info-summary
-      - articles/06-source-coverage/ll-02-v-info-summary
-      - articles/06-source-coverage/ll-03-v-trip-summary
-      - articles/06-source-coverage/ll-04-v-attributes-summary
-      - articles/06-source-coverage/ll-05-g-general-summary
-      - articles/06-source-coverage/ll-06-g-config-branchlines-summary
-      - articles/06-source-coverage/ll-07-g-config-mitigation-devices-summary
-      - articles/06-source-coverage/ll-08-e-set-summary
-      - articles/06-source-coverage/ll-09-e-set-lights-summary
-      - articles/06-source-coverage/ll-10-e-set-mitigation-measures-summary
-      - articles/06-source-coverage/ll-11-e-set-hooks-summary
-      - articles/06-source-coverage/ll-12-e-set-baits-summary
-      - articles/06-source-coverage/ll-13-e-set-hauling-summary
-      - articles/06-source-coverage/ll-14-e-set-hauling-biteoffs-summary
-      - articles/06-source-coverage/ll-15-e-set-catches-summary
-      - articles/06-source-coverage/ll-16-e-set-catch-specimens-summary
-      - articles/06-source-coverage/ll-17-e-set-catch-specimens-ssi-summary
-      - articles/06-source-coverage/ll-18-e-set-tag-details-summary
-      - articles/06-source-coverage/ll-live-data-coverage-summary
-      - articles/06-source-coverage/ll-00-meta
-      - articles/06-source-coverage/ll-01-o-info
-      - articles/06-source-coverage/ll-02-v-info
-      - articles/06-source-coverage/ll-03-v-trip
-      - articles/06-source-coverage/ll-04-v-attributes
-      - articles/06-source-coverage/ll-05-g-general
-      - articles/06-source-coverage/ll-06-g-config-branchlines
-      - articles/06-source-coverage/ll-07-g-config-mitigation-devices
-      - articles/06-source-coverage/ll-08-e-set
-      - articles/06-source-coverage/ll-09-e-set-lights
-      - articles/06-source-coverage/ll-10-e-set-mitigation-measures
-      - articles/06-source-coverage/ll-11-e-set-hooks
-      - articles/06-source-coverage/ll-12-e-set-baits
-      - articles/06-source-coverage/ll-13-e-set-hauling
-      - articles/06-source-coverage/ll-14-e-set-hauling-biteoffs
-      - articles/06-source-coverage/ll-15-e-set-catches
-      - articles/06-source-coverage/ll-16-e-set-catch-specimens
-      - articles/06-source-coverage/ll-17-e-set-catch-specimens-ssi
-      - articles/06-source-coverage/ll-18-e-set-tag-details
-      - articles/06-source-coverage/ll-live-data-coverage
-      - articles/06-source-coverage/ll-sheet-reviews
-      - articles/06-source-coverage/ll-sheet-summaries
-  - title: 07 — Reporting
-    navbar: ~
-    contents:
-      - articles/07-reporting/index
-  - title: 08 — Files and failures
-    navbar: ~
-    contents:
-      - articles/08-files-and-failures/index
-  - title: 09 — Database import
-    navbar: ~
-    contents:
-      - articles/09-database-import/index
-      - articles/09-database-import/ll-database-import-summary
-      - articles/09-database-import/ll-database-import
-  - title: Discussion documents
-    navbar: ~
-    contents:
-      - articles/discussions/ird-discussion
-      - articles/discussions/emmanuel-discussion
-  - title: General guides
-    navbar: ~
-    contents:
-      - articles/guides/ros.form.observe-summary
-      - articles/guides/terminology-summary
-      - ros.form.observe
-      - terminology
+
 reference:
   - title: Export batches
     contents: [prepare_export, extract_export_sources, export_ros_trip, finalize_ros_trip]

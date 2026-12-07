@@ -21,5 +21,7 @@ The parent of the batch directory is the workspace. Set
 \code{observe_trip_source} to the stem of a workspace connection file ending in
 \code{.postgresql.yaml} or \code{.public-api.yaml}. The reader opens the file when
 extracting trips.
+Save the returned context with \code{\link[=saveRDS]{saveRDS()}} and reload it with \code{\link[=readRDS]{readRDS()}}
+to reuse the same catalogue records and mappings for later trip exports.
 Set \code{main_fishing_gear} to the ROS gear code shared by the selected trips.
 }

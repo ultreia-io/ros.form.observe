@@ -14,7 +14,7 @@ Source exports: `~/.cache/ros.form.observe/ird/exports/20261112T221530Z/`.
 
 ObServe reference snapshot: `~/.cache/ros.form.observe/ird/snapshots/20261112T184113Z/code_lists/`.
 
-ROS reference snapshot: `~/.cache/ros.form.references/code_lists/code_lists--b7c000cba93d/`.
+ROS code-list manifest used for this audit (2026-11-12): SHA-256 `bdab19f5ec846b9d021e602827ba7ced295c0155e003dceff181bc3f70d1d839`.
 
 All 560 relevant source CSVs matched the SHA-256 checksums in the saved yearly file inventories.
 
