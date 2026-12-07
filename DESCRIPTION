@@ -15,15 +15,14 @@ BugReports: https://github.com/ultreia-io/ros.form.observe/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports: db.tools (>= 0.1.2), form.model (>= 0.11.0),
-    form.tools (>= 0.5.1), ros.form.model (>= 0.6.0),
-    ros.form.references (>= 0.1.0), httr2, yaml
+    form.tools (>= 0.5.1), ros.form.model (>= 0.6.0), httr2, yaml
 Suggests: askpass, DBI, keyring, knitr, pkgload, rmarkdown, RPostgres,
     testthat (>= 3.0.0), withr
+VignetteBuilder: knitr
 Remotes: ultreia-io/db.tools@0.1.2,
     ultreia-io/form.model@0.11.0,
-    ultreia-io/form.tools@0.5.1, ultreia-io/ros.form.model@0.6.0,
-    ultreia-io/ros.form.references@develop
-VignetteBuilder: knitr
+    ultreia-io/form.tools@0.5.1,
+    ultreia-io/ros.form.model@0.6.0
 Config/testthat/edition: 3
 Config/Needs/coverage: covr, xml2
 Roxygen: list(markdown = TRUE)
