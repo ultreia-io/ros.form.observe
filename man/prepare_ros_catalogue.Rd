@@ -17,6 +17,6 @@ Prepare the catalogue snapshot for the target ROS version
 }
 \details{
 Selects the tables required by the ROS form model and the target
-mapping. The prepared reference YAML supplies the catalogue sources.
+mapping. The workspace source settings supply the catalogue locations.
 Reuses an existing snapshot after verifying its required tables.
 }

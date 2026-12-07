@@ -11,7 +11,7 @@
 #'   Set `main_fishing_gear` to the ROS gear code shared by the selected trips.
 #' @export
 prepare_export <- function(runner_path = "export-runner.yaml") {
-  form.tools::require_nonempty_string(runner_path, "runner_path")
+  form.model::require_nonempty_string(runner_path, "runner_path")
   if (basename(runner_path) != "export-runner.yaml")
     stop("Use a batch file named export-runner.yaml.", call. = FALSE)
   runner_path <- normalizePath(path.expand(runner_path), winslash = "/", mustWork = TRUE)
@@ -19,7 +19,7 @@ prepare_export <- function(runner_path = "export-runner.yaml") {
   keys <- c("observe_version", "ros_form_version", "gear", "main_fishing_gear",
     "observe_trip_source", "trips", "meta")
   check_runner_mapping(runner, keys, keys, "export-runner.yaml")
-  form.tools::require_nonempty_string(runner$main_fishing_gear, "main_fishing_gear")
+  form.model::require_nonempty_string(runner$main_fishing_gear, "main_fishing_gear")
   settings <- export_settings(runner$observe_version, runner$ros_form_version,
                               runner$gear, dirname(runner_path))
   workspace_directory <- export_paths(settings)$workspace$directory
@@ -113,7 +113,7 @@ check_runner_mapping <- function(value, allowed, required, label) {
 #' @return The backend type and path to the connection file.
 #' @keywords internal
 resolve_export_trip_source <- function(source, workspace_directory) {
-  form.tools::require_nonempty_string(source, "observe_trip_source")
+  form.model::require_nonempty_string(source, "observe_trip_source")
   if (!grepl("^[A-Za-z0-9][A-Za-z0-9._-]*[.](postgresql|public-api)$", source))
     stop("observe_trip_source must be a workspace connection name ending in .postgresql or .public-api.",
          call. = FALSE)
@@ -147,7 +147,7 @@ prepare_export_trip_filters <- function(filters) {
 #' @return The META values keyed by ROS form model field name.
 #' @keywords internal
 prepare_export_metadata <- function(meta, context) {
-  fields <- form.model::form_sheets(context$ros_form_model)$META$fields
+  fields <- form.model::get_form_sheets(context$ros_form_model)$META$fields
   preserved <- unlist(context$export_configuration$sheets$META$preserve_fields, use.names = FALSE)
   fields <- fields[setdiff(names(fields), preserved)]
   mandatory <- vapply(fields, function(field) isTRUE(field$mandatory), logical(1))
@@ -167,7 +167,7 @@ prepare_export_metadata <- function(meta, context) {
     binding <- field$reference
     if (!is.null(binding)) {
       key <- paste(binding$catalogue, binding$table, binding$lookup, sep = "/")
-      matches <- form.references::reference_match_rows(context$ros_references[[key]], value)
+      matches <- form.model::find_matching_row_indices(context$ros_references[[key]], value)
       if (!length(matches[[1L]]))
         stop("meta.", name, " has no match in ", key, ".", call. = FALSE)
     }

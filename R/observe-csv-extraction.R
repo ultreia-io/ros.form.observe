@@ -7,7 +7,7 @@
 #' @param connection An open DBI connection owned by the caller.
 #' @param directory Existing root directory for the trips. A new subdirectory
 #'   named after `trip_id` is created inside it.
-#' @param gear One source gear, [ros.form.model::ROS_FORM_LL] or [ros.form.model::ROS_FORM_PS].
+#' @param gear One source gear, [ros.form.model::ROS_GEAR_LL] or [ros.form.model::ROS_GEAR_PS].
 #' @param observe_version Packaged ObServe source-model version. Defaults to [OBSERVE_VERSION_10_0].
 #' @param export_context Optional context from [load_export_context()]. Its
 #'   ObServe form model and prepared SQL determine the extraction when supplied.
@@ -24,7 +24,7 @@
 observe_sql_extract_trip_csv <- function(trip_id,
                                          connection,
                                          directory,
-                                         gear = ros.form.model::ROS_FORM_LL,
+                                         gear = ros.form.model::ROS_GEAR_LL,
                                          observe_version = OBSERVE_VERSION_10_0,
                                          export_context = NULL) {
   extract_observe_trip_csv(trip_id, directory, gear, observe_version,
@@ -39,7 +39,7 @@ observe_sql_extract_trip_csv <- function(trip_id,
 #' @param connection An open session from [observe_public_api_connect_from_yaml()].
 #' @param directory Existing root directory for the trips. A new subdirectory
 #'   named after `trip_id` is created inside it.
-#' @param gear One source gear, [ros.form.model::ROS_FORM_LL] or [ros.form.model::ROS_FORM_PS].
+#' @param gear One source gear, [ros.form.model::ROS_GEAR_LL] or [ros.form.model::ROS_GEAR_PS].
 #' @param observe_version Packaged ObServe source-model version. Defaults to [OBSERVE_VERSION_10_0].
 #' @param export_context Optional context from [load_export_context()]. Its
 #'   ObServe form model and prepared SQL determine the extraction when supplied.
@@ -53,7 +53,7 @@ observe_sql_extract_trip_csv <- function(trip_id,
 observe_public_api_extract_trip_csv <- function(trip_id,
                                                 connection,
                                                 directory,
-                                                gear = ros.form.model::ROS_FORM_LL,
+                                                gear = ros.form.model::ROS_GEAR_LL,
                                                 observe_version = OBSERVE_VERSION_10_0,
                                                 export_context = NULL) {
   observe_public_api_check_trip_id(trip_id)
@@ -83,16 +83,16 @@ extract_observe_trip_csv <- function(trip_id,
                                      extract_table,
                                      prepare_query = identity,
                                      export_context = NULL) {
-  form.tools::require_nonempty_string(trip_id, "trip_id")
+  form.model::require_nonempty_string(trip_id, "trip_id")
   if (grepl("[/\\\\]", trip_id) || trip_id %in% c(".", ".."))
     stop("trip_id must be a directory name", call. = FALSE)
-  form.tools::require_nonempty_string(directory, "directory")
+  form.model::require_nonempty_string(directory, "directory")
   if (is.null(export_context)) {
-    form.tools::require_nonempty_string(observe_version, "observe_version")
+    form.model::require_nonempty_string(observe_version, "observe_version")
     if (!grepl("^[0-9]+([.][0-9]+)*$", observe_version))
       stop("observe_version must identify a packaged numeric version", call. = FALSE)
-    form.tools::require_nonempty_string(gear, "gear")
-    if (!gear %in% c(ros.form.model::ROS_FORM_LL, ros.form.model::ROS_FORM_PS))
+    form.model::require_nonempty_string(gear, "gear")
+    if (!gear %in% c(ros.form.model::ROS_GEAR_LL, ros.form.model::ROS_GEAR_PS))
       stop("gear must be 'll' or 'ps'", call. = FALSE)
     resources_directory <- system.file(observe_version, gear, package = "ros.form.observe")
     if (!nzchar(resources_directory))
@@ -105,7 +105,7 @@ extract_observe_trip_csv <- function(trip_id,
     source_model <- export_context$observe_form_model
     queries_directory <- export_context$paths$workspace$observe_sql_directory
   }
-  sheets <- form.model::form_sheets(source_model)
+  sheets <- form.model::get_form_sheets(source_model)
 
   root_directory <- normalizePath(path.expand(directory), winslash = "/", mustWork = TRUE)
   if (!dir.exists(root_directory))

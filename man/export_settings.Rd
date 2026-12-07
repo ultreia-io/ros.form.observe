@@ -9,9 +9,9 @@ export_settings(observe_version, ros_form_version, gear, batch_directory)
 \arguments{
 \item{observe_version}{One of \link{OBSERVE_VERSIONS}.}
 
-\item{ros_form_version}{One of \link[ros.form.model:ROS_FORM_VERSIONS]{ros.form.model::ROS_FORM_VERSIONS}.}
+\item{ros_form_version}{One of \link[ros.form.model:ROS_AVAILABLE_FORM_VERSIONS]{ros.form.model::ROS_AVAILABLE_FORM_VERSIONS}.}
 
-\item{gear}{One of \link[ros.form.model:ROS_FORMS]{ros.form.model::ROS_FORMS}.}
+\item{gear}{One of \link[ros.form.model:ROS_AVAILABLE_GEARS]{ros.form.model::ROS_AVAILABLE_GEARS}.}
 
 \item{batch_directory}{Batch directory containing export-runner.yaml.}
 }

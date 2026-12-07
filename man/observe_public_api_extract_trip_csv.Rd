@@ -8,7 +8,7 @@ observe_public_api_extract_trip_csv(
   trip_id,
   connection,
   directory,
-  gear = ros.form.model::ROS_FORM_LL,
+  gear = ros.form.model::ROS_GEAR_LL,
   observe_version = OBSERVE_VERSION_10_0,
   export_context = NULL
 )
@@ -21,7 +21,7 @@ observe_public_api_extract_trip_csv(
 \item{directory}{Existing root directory for the trips. A new subdirectory
 named after \code{trip_id} is created inside it.}
 
-\item{gear}{One source gear, \link[ros.form.model:ROS_FORM_LL]{ros.form.model::ROS_FORM_LL} or \link[ros.form.model:ROS_FORM_PS]{ros.form.model::ROS_FORM_PS}.}
+\item{gear}{One source gear, \link[ros.form.model:ROS_GEAR_LL]{ros.form.model::ROS_GEAR_LL} or \link[ros.form.model:ROS_GEAR_PS]{ros.form.model::ROS_GEAR_PS}.}
 
 \item{observe_version}{Packaged ObServe source-model version. Defaults to \link{OBSERVE_VERSION_10_0}.}
 

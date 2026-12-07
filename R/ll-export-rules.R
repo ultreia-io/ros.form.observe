@@ -44,8 +44,8 @@ row_group_bait_compositions <- function(inputs, context, parameters) {
   if (!nrow(bait)) return(list())
 
   mappings <- context$resources$mapping_references
-  species <- form.references::map_reference_values(mappings, "refs_biology.bait_species", bait$baitType)
-  conditions <- form.references::map_reference_values(mappings, "refs_biology.bait_conditions",
+  species <- form.model::map_catalogue_values(mappings, "refs_biology.bait_species", bait$baitType)
+  conditions <- form.model::map_catalogue_values(mappings, "refs_biology.bait_conditions",
     bait$baitSettingStatus)
   skipped <- species$status != "resolved" | conditions$status != "resolved"
   kept <- which(!skipped)
@@ -178,7 +178,7 @@ field_reuse_conducted_set_count <- function(inputs, context, parameters) {
 #' @keywords internal
 field_resolve_vessel_flag <- function(inputs, context, parameters) {
   vessel <- find_observe_vessel(inputs$value, context$resources$observe_references)
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     "refs_admin.countries", list(vessel$flagcountry))
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
@@ -200,7 +200,7 @@ field_resolve_licensed_targets <- function(inputs, context, parameters) {
   if (is.null(groups) || is.null(species))
     stop("Prepare the ObServe species lookup and licensed target groups before exporting licensed target species.",
       call. = FALSE)
-  rows <- form.references::reference_match_rows(species, ids)
+  rows <- form.model::find_matching_row_indices(species, ids)
   unique_match <- lengths(rows) == 1L
   fao_codes <- rep(NA_character_, length(ids))
   fao_codes[unique_match] <- trimws(species$data$faocode[unlist(rows[unique_match], use.names = FALSE)])
@@ -287,7 +287,7 @@ field_resolve_leader_material_type <- function(inputs, context, parameters) {
   compositions <- inputs$compositions
   if (!nrow(compositions)) return(NULL)
 
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     parameters$target, compositions$tracelineType)
   unresolved <- mapped$status != "resolved"
   if (any(unresolved)) {
@@ -340,7 +340,7 @@ field_select_branchline_length_bound <- function(inputs, context, parameters) {
 #'   on the first slot when species could not be mapped or fit in the form.
 #' @keywords internal
 field_select_trip_target_species <- function(inputs, context, parameters) {
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     "refs_biology.species", inputs$targets)
   resolved <- mapped$status == "resolved"
   codes <- sort(unique(mapped$target_value[resolved]), method = "radix")
@@ -514,7 +514,7 @@ field_resolve_catch_fate_code <- function(inputs, context, parameters) {
   if (is.null(source) || is.null(target))
     stop("Prepare the ObServe and ROS fate catalogues before exporting catch fates.", call. = FALSE)
 
-  source_rows <- form.references::reference_match_rows(source, inputs$fate)[[1L]]
+  source_rows <- form.model::find_matching_row_indices(source, inputs$fate)[[1L]]
   source_fate <- source$data$code[source_rows]
   codes <- c(ESC = "ES", RET = "UN", DIS = "UN")
   fate_code <- unname(codes[source_fate])
@@ -579,7 +579,7 @@ field_resolve_specimen_weight <- function(inputs, context, parameters) {
       target = "refs_biology.weight_measurement_tools"))
   source_id <- measures[[reference$column]][[1L]]
   source_index <- context$resources$observe_references[[paste("code_lists", reference$source, "topiaid", sep = "/")]]
-  source_rows <- form.references::reference_match_rows(source_index, source_id)[[1L]]
+  source_rows <- form.model::find_matching_row_indices(source_index, source_id)[[1L]]
   details <- list(measurement_id = measures$topiaId[[1L]], source_table = reference$source,
     source_value = source_id, target_table = reference$target)
 
@@ -589,7 +589,7 @@ field_resolve_specimen_weight <- function(inputs, context, parameters) {
       details = details))
   }
 
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     reference$target, source_id)
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
 
@@ -608,7 +608,7 @@ field_resolve_depredation_source <- function(inputs, context, parameters) {
   if (!isTRUE(inputs$depredated)) return(NULL)
   if (!length(inputs$predators)) return("UN")
 
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     "refs_biology.depredation_sources", unique(inputs$predators))
   categories <- unique(mapped$target_value)
   all_resolved <- all(mapped$status == "resolved")
@@ -633,7 +633,7 @@ field_resolve_depredation_source <- function(inputs, context, parameters) {
 field_resolve_release_condition <- function(inputs, context, parameters) {
   if (is.null(inputs$value) || is.na(inputs$value) || !nzchar(inputs$value)) {
     fates <- context$resources$observe_references[["code_lists/ll_common.catchfate/topiaid"]]
-    rows <- form.references::reference_match_rows(fates, inputs$fate)[[1L]]
+    rows <- form.model::find_matching_row_indices(fates, inputs$fate)[[1L]]
     if (identical(fates$data$code[rows], "DIS")) return("UN")
     return(NULL)
   }
@@ -730,7 +730,7 @@ field_resolve_specimen_leader <- function(inputs, context, parameters) {
 #' @keywords internal
 field_resolve_brought_onboard <- function(inputs, context, parameters) {
   fates <- context$resources$observe_references[["code_lists/ll_common.catchfate/topiaid"]]
-  rows <- form.references::reference_match_rows(fates, inputs$fate)[[1L]]
+  rows <- form.model::find_matching_row_indices(fates, inputs$fate)[[1L]]
   if (identical(fates$data$code[rows], "RET")) "TRUE" else "NAV"
 }
 
@@ -743,8 +743,8 @@ field_resolve_brought_onboard <- function(inputs, context, parameters) {
 #' @keywords internal
 resolve_specimen_lengths <- function(measures, mappings) {
   measures <- measures[order(measures$topiaId, method = "radix"), , drop = FALSE]
-  types <- form.references::map_reference_values(mappings, "refs_biology.measurements", measures$sizeMeasureType)
-  tools <- form.references::map_reference_values(mappings, "refs_biology.measurement_tools",
+  types <- form.model::map_catalogue_values(mappings, "refs_biology.measurements", measures$sizeMeasureType)
+  tools <- form.model::map_catalogue_values(mappings, "refs_biology.measurement_tools",
     measures$sizeMeasureMethod)
   measures$type <- types$target_value
   measures$value_cm <- floor(measures$size)

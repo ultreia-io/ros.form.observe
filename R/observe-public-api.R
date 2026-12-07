@@ -38,7 +38,7 @@ observe_public_api_set_password <- function(config_file, prompt = NULL) {
   }
   if (!is.function(prompt)) stop("prompt must be a function", call. = FALSE)
   password <- prompt("ObServe API password")
-  form.tools::require_nonempty_string(password, "Password entry")
+  form.model::require_nonempty_string(password, "Password entry")
   do.call(Sys.setenv, stats::setNames(list(password), variable))
   invisible(TRUE)
 }
@@ -63,7 +63,7 @@ observe_public_api_connect_from_yaml <- function(config_file) {
       "config.clientZoneOffset" = configuration$zone_offset, "config.locale" = configuration$locale))
   content <- observe_public_api_decode_json(response)
   token <- if (is.list(content)) content$authenticationToken else NULL
-  form.tools::require_nonempty_string(token, "ObServe authentication token")
+  form.model::require_nonempty_string(token, "ObServe authentication token")
   connection <- new.env(parent = emptyenv())
   connection$url <- configuration$url
   connection$timeout <- configuration$timeout
@@ -129,14 +129,14 @@ print.observe_public_api_connection <- function(x, ...) {
 #'   literal passwords and invalid timeout values. YAML expressions are disabled.
 #' @keywords internal
 observe_public_api_read_configuration <- function(config_file) {
-  form.tools::require_nonempty_string(config_file, "config_file")
+  form.model::require_nonempty_string(config_file, "config_file")
   configuration <- yaml::read_yaml(config_file, eval.expr = FALSE,
     handlers = list(env = function(value) list(env = value)))
   allowed <- c("url", "login", "database", "password", "locale", "zone_offset", "timeout")
   if (!is.list(configuration) || is.null(names(configuration)) || anyDuplicated(names(configuration)) ||
       any(!names(configuration) %in% allowed) || !all(allowed[1:4] %in% names(configuration)))
     stop("Expected an ObServe API configuration with url, login, database and password", call. = FALSE)
-  for (name in allowed[1:3]) form.tools::require_nonempty_string(configuration[[name]], name)
+  for (name in allowed[1:3]) form.model::require_nonempty_string(configuration[[name]], name)
   if (!grepl("^https://[^/@?#]+(/[^?#]*)?$", configuration$url))
     stop("url must be an HTTPS API base URL without credentials, query or fragment", call. = FALSE)
   configuration$url <- sub("/+$", "", configuration$url)
@@ -148,8 +148,8 @@ observe_public_api_read_configuration <- function(config_file) {
   if (is.null(configuration$locale)) configuration$locale <- "en_GB"
   if (is.null(configuration$zone_offset)) configuration$zone_offset <- "+00:00"
   if (is.null(configuration$timeout)) configuration$timeout <- 240
-  form.tools::require_nonempty_string(configuration$locale, "locale")
-  form.tools::require_nonempty_string(configuration$zone_offset, "zone_offset")
+  form.model::require_nonempty_string(configuration$locale, "locale")
+  form.model::require_nonempty_string(configuration$zone_offset, "zone_offset")
   if (!is.numeric(configuration$timeout) || length(configuration$timeout) != 1L ||
       !is.finite(configuration$timeout) || configuration$timeout <= 0)
     stop("timeout must be positive seconds", call. = FALSE)
@@ -234,7 +234,7 @@ observe_public_api_check_trip_id <- function(trip_id) {
 #'   unsupported placeholders are rejected before any network request.
 #' @keywords internal
 observe_public_api_prepare_query <- function(sql, params) {
-  form.tools::require_nonempty_string(sql, "sql")
+  form.model::require_nonempty_string(sql, "sql")
   lines <- strsplit(sql, "\n", fixed = TRUE)[[1L]]
   statement <- trimws(paste(lines[!grepl("^\\s*--", lines)], collapse = "\n"))
   if (!grepl("^SELECT\\b", statement, ignore.case = TRUE) ||

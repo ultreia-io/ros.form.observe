@@ -13,7 +13,7 @@ finalize_ros_trip <- function(export_result, export_context) {
     export_result <- rule(export_result, export_context)
   }
   export_result$ready_to_write <- all(export_result$diagnostics$status == EXPORT_RESULT_STATUS_WARNING) &&
-    setequal(names(export_result$tables), names(form.model::form_sheets(export_context$ros_form_model)))
+    setequal(names(export_result$tables), names(form.model::get_form_sheets(export_context$ros_form_model)))
   export_result
 }
 
@@ -86,7 +86,7 @@ record_trip_identity <- function(export_result, sheet, field, rule, resolution) 
 resolve_iotc_observer_id <- function(observer_name, observers) {
   if (is.na(observer_name) || !nzchar(observer_name))
     return(list(value = NA_character_, message = "The observer name is missing for the ROS registry lookup."))
-  rows <- form.references::reference_match_rows(observers, observer_name)[[1L]]
+  rows <- form.model::find_matching_row_indices(observers, observer_name)[[1L]]
   if (length(rows) != 1L)
     return(list(value = NA_character_, message = "Expected one ROS observer registry match for the full name.",
       details = list(matches = length(rows))))
@@ -126,7 +126,7 @@ find_iotc_vessel_id <- function(identifiers, ros_references) {
   identifiers <- identifiers[!is.na(identifiers) & nzchar(trimws(identifiers))]
   candidates <- lapply(names(identifiers), function(column) {
     vessels <- ros_references[[paste0("registries/ros_meta.vessel/", column)]]
-    rows <- form.references::reference_match_rows(vessels, identifiers[[column]])[[1L]]
+    rows <- form.model::find_matching_row_indices(vessels, identifiers[[column]])[[1L]]
     vessels$data$iotc_vessel_identifier[rows]
   })
   candidates <- candidates[lengths(candidates) > 0L]
@@ -164,7 +164,7 @@ fill_trip_port_countries <- function(export_result, export_context) {
     port_field <- sub("_country$", "_port", country_field)
     if (!port_field %in% names(trip)) next
 
-    rows <- form.references::reference_match_rows(ports, trip[[port_field]])[[1L]]
+    rows <- form.model::find_matching_row_indices(ports, trip[[port_field]])[[1L]]
     trip[[country_field]] <- if (length(rows) == 1L) ports$data$country_code[[rows]] else NA_character_
   }
   export_result$tables[["V-TRIP"]] <- trip
@@ -203,7 +203,7 @@ finalize_trip_identity <- function(export_result, export_context) {
   model <- export_context$ros_form_model
   gear_group <- toupper(form.model::form_definition(model)$form$id)
   trip_id <- paste(c(unlist(components, use.names = FALSE), gear_group), collapse = "/")
-  trip_keys <- find_ros_trip_keys(form.model::form_sheets(model), trip_sheet, trip_field)
+  trip_keys <- find_ros_trip_keys(form.model::get_form_sheets(model), trip_sheet, trip_field)
   for (sheet in intersect(names(trip_keys), names(export_result$tables))) {
     field <- trip_keys[[sheet]]
     rows <- which(export_result$tables[[sheet]][[field]] == provisional_id)

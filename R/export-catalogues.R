@@ -5,20 +5,18 @@
 #' @return The absolute path to the ObServe catalogue snapshot.
 #' @details Selects the tables required by the ObServe form model, the
 #'   source lookups for the mapping and the export rules.
-#'   The prepared reference YAML supplies the catalogue sources.
+#'   The workspace source settings supply the catalogue locations.
 #'   Reuses an existing snapshot after checking that it has the required tables.
 #' @export
 prepare_observe_catalogue <- function(export_settings) {
   paths <- export_paths(export_settings)$workspace
-  mapping <- form.references::read_mapping_configuration(paths$mapping_path)
+  mapping <- form.model::read_mapping_configuration(paths$mapping_path)
   model <- form.model::read_form_model(paths$observe_form_path)
   prepare_export_catalogue(
-    model,
-    system.file(export_settings$observe_version, export_settings$gear, "references.yaml",
-      package = "ros.form.observe", mustWork = TRUE),
-    paths$observe_catalogue_directory,
-    observe_export_tables(mapping, export_settings$gear),
-    sources_path = paths$observe_references_path
+    model, paths$observe_catalogue_directory, observe_export_tables(mapping, export_settings$gear),
+    sources_path = paths$observe_catalogues_sources_path,
+    read_configuration = function(sources_path) read_observe_export_catalogue_configuration(
+      export_settings, sources_path)
   )$directory
 }
 
@@ -26,19 +24,17 @@ prepare_observe_catalogue <- function(export_settings) {
 #' @inheritParams prepare_observe_catalogue
 #' @return The absolute path to the ROS catalogue snapshot.
 #' @details Selects the tables required by the ROS form model and the target
-#'   mapping. The prepared reference YAML supplies the catalogue sources.
+#'   mapping. The workspace source settings supply the catalogue locations.
 #'   Reuses an existing snapshot after verifying its required tables.
 #' @export
 prepare_ros_catalogue <- function(export_settings) {
   paths <- export_paths(export_settings)$workspace
-  mapping <- form.references::read_mapping_configuration(paths$mapping_path)
+  mapping <- form.model::read_mapping_configuration(paths$mapping_path)
   model <- form.model::read_form_model(paths$ros_form_path)
   prepare_export_catalogue(
-    model,
-    system.file("references.yaml", package = "ros.form.references", mustWork = TRUE),
-    paths$ros_catalogue_directory,
-    ros_mapping_tables(mapping),
-    sources_path = paths$ros_references_path, optional_sources = TRUE
+    model, paths$ros_catalogue_directory, ros_mapping_tables(mapping),
+    sources_path = paths$ros_catalogues_sources_path,
+    read_configuration = read_ros_export_catalogue_configuration
   )$directory
 }
 
@@ -56,7 +52,7 @@ observe_export_tables <- function(mapping, gear) {
     })
   }), use.names = FALSE)
   required <- stats::setNames(list(tables), mapping$catalogues$source$catalogue)
-  if (identical(gear, ros.form.model::ROS_FORM_LL))
+  if (identical(gear, ros.form.model::ROS_GEAR_LL))
     required$code_lists <- c(required$code_lists, "common.enginemake")
   required
 }
@@ -69,27 +65,43 @@ ros_mapping_tables <- function(mapping) {
   stats::setNames(list(names(mapping$mappings)), mapping$catalogues$target$catalogue)
 }
 
-#' Save the reference tables selected by a form model and mapping
+#' Read the catalogue settings for the selected ObServe form
+#' @param export_settings Active export settings.
+#' @param sources_path Path to the ObServe catalogue source settings.
+#' @return The catalogue configuration for the selected form.
+#' @keywords internal
+read_observe_export_catalogue_configuration <- function(export_settings, sources_path) {
+  path <- system.file(export_settings$observe_version, export_settings$gear, "catalogues-configuration.yaml",
+    package = "ros.form.observe", mustWork = TRUE)
+  form.model::read_catalogues_configuration(path, sources_path = sources_path)
+}
+
+#' Read the ROS catalogue settings for an export
+#' @param sources_path Path to the ROS catalogue source settings.
+#' @return The ROS catalogue configuration.
+#' @keywords internal
+read_ros_export_catalogue_configuration <- function(sources_path) {
+  ros.form.model::read_ros_catalogues_configuration(sources_path = sources_path, prompt = TRUE)
+}
+
+#' Save the catalogue tables selected by a form model and mapping
 #' @param model Loaded form model.
-#' @param lookup_path Prepared YAML containing the catalogue sources and lookup settings.
 #' @param directory Destination for the local catalogue snapshot.
 #' @param mapping_tables Additional table IDs grouped by catalogue.
 #' @param sources_path Workspace YAML containing source overrides.
-#' @param optional_sources Whether packaged sources suffice when the YAML is absent.
+#' @param read_configuration Function that reads the configuration with those overrides.
 #' @return The snapshot path, its configuration and the verified tables in memory.
 #' @keywords internal
-prepare_export_catalogue <- function(model, lookup_path, directory, mapping_tables,
-                                     sources_path, optional_sources = FALSE) {
+prepare_export_catalogue <- function(model, directory, mapping_tables, sources_path,
+                                     read_configuration) {
   reuse_snapshot <- dir.exists(directory)
   if (reuse_snapshot) {
-    lookup_path <- file.path(directory, "references.yaml")
-    sources_path <- NULL
-  } else if (!file.exists(sources_path)) {
-    if (!optional_sources) stop("Missing catalogue source settings: ", sources_path, call. = FALSE)
-    sources_path <- NULL
+    configuration <- form.model::read_catalogues_snapshot_configuration(directory)
+  } else {
+    if (!file.exists(sources_path)) stop("Missing catalogue source settings: ", sources_path, call. = FALSE)
+    configuration <- read_configuration(sources_path)
   }
-  configuration <- form.references::read_reference_configuration(lookup_path, sources_path = sources_path)
-  resolved <- form.references::resolve_reference_lookups(model, configuration)
+  resolved <- form.model::resolve_form_catalogue_lookups(model, configuration)
   lookups <- attr(resolved, "reference_lookups", exact = TRUE)
   model_tables <- vapply(lookups, `[[`, character(1), "table")
   groups <- vapply(lookups, `[[`, character(1), "catalogue")
@@ -100,7 +112,7 @@ prepare_export_catalogue <- function(model, lookup_path, directory, mapping_tabl
   }
 
   catalogues <- lapply(names(required_tables), function(group) {
-    form.references::get_reference_tables(unique(required_tables[[group]]),
+    form.model::load_catalogue_tables(unique(required_tables[[group]]),
       configuration$catalogues[[group]]$source)
   })
   names(catalogues) <- names(required_tables)
@@ -112,14 +124,14 @@ prepare_export_catalogue <- function(model, lookup_path, directory, mapping_tabl
     group_directory <- file.path(directory, group)
     inventory <- catalogues[[group]]$catalogue
     catalogues[[group]]$paths <- stats::setNames(file.path(group_directory, inventory$csv_path), inventory$id)
-    configuration$catalogues[[group]]$source <- form.references::reference_source(group_directory)
+    configuration$catalogues[[group]]$source <- form.model::create_catalogue_source(group_directory)
   }
   list(directory = directory, configuration = configuration, tables = catalogues)
 }
 
 #' Save the verified export catalogues as a portable snapshot
 #' @param directory Destination for the local catalogue snapshot.
-#' @param configuration Loaded reference configuration.
+#' @param configuration Loaded catalogue configuration.
 #' @param catalogues Named list of verified tables grouped by catalogue.
 #' @return Verified tables with their saved inventory and publication metadata.
 #' @keywords internal
@@ -132,48 +144,14 @@ save_export_catalogues <- function(directory, configuration, catalogues) {
   on.exit(unlink(staging_directory, recursive = TRUE), add = TRUE)
   configuration$catalogues <- configuration$catalogues[names(catalogues)]
   for (group in names(catalogues)) {
-    catalogues[[group]] <- write_export_catalogue(file.path(staging_directory, group), catalogues[[group]])
-    configuration$catalogues[[group]]$source <- list(url = group)
+    catalogues[[group]] <- form.model::write_catalogue_snapshot(
+      catalogues[[group]], file.path(staging_directory, group))
+    tables <- configuration$catalogues[[group]]$tables
+    configuration$catalogues[[group]]$tables <- tables[names(tables) %in% catalogues[[group]]$catalogue$id]
   }
-  yaml::write_yaml(unclass(configuration), file.path(staging_directory, "references.yaml"))
+  form.model::write_catalogues_snapshot_configuration(configuration, staging_directory)
   if (file.exists(directory) || !file.rename(staging_directory, directory)) {
     stop("Cannot save catalogue: ", directory, call. = FALSE)
   }
   catalogues
-}
-
-#' Write verified tables and their local catalogue inventory
-#' @param directory Destination for the catalogue group.
-#' @param catalogue Selected tables returned by form.references.
-#' @return The catalogue with its saved inventory and publication metadata.
-#' @keywords internal
-write_export_catalogue <- function(directory, catalogue) {
-  inventory <- catalogue$catalogue
-  table_rows <- inventory$id != "_aliases_"
-  table_paths <- file.path(directory, inventory$csv_path[table_rows])
-  for (parent in unique(dirname(table_paths))) {
-    dir.create(parent, recursive = TRUE, showWarnings = FALSE)
-  }
-  if (!all(file.copy(catalogue$paths[inventory$id[table_rows]], table_paths))) {
-    stop("Cannot copy catalogue tables to: ", directory, call. = FALSE)
-  }
-  if (any(!table_rows)) {
-    aliases <- utils::read.csv(catalogue$paths[["_aliases_"]], fileEncoding = "UTF-8-BOM",
-      colClasses = "character", na.strings = NULL)
-    selected_aliases <- aliases[aliases$table %in% inventory$id[table_rows], , drop = FALSE]
-    if (nrow(selected_aliases)) {
-      alias_path <- file.path(directory, inventory$csv_path[!table_rows])
-      dir.create(dirname(alias_path), recursive = TRUE, showWarnings = FALSE)
-      utils::write.csv(selected_aliases, alias_path, row.names = FALSE, fileEncoding = "UTF-8")
-      inventory$sha256[!table_rows] <- digest::digest(file = alias_path, algo = "sha256")
-    } else {
-      inventory <- inventory[table_rows, , drop = FALSE]
-    }
-  }
-  manifest <- file.path(directory, "catalogue.csv")
-  utils::write.csv(inventory, manifest, row.names = FALSE, fileEncoding = "UTF-8")
-  catalogue$catalogue <- inventory
-  catalogue$publication$sha256 <- digest::digest(file = manifest, algo = "sha256")
-  yaml::write_yaml(catalogue$publication, file.path(directory, "catalogue.yaml"))
-  catalogue
 }

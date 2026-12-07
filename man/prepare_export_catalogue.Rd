@@ -2,21 +2,18 @@
 % Please edit documentation in R/export-catalogues.R
 \name{prepare_export_catalogue}
 \alias{prepare_export_catalogue}
-\title{Save the reference tables selected by a form model and mapping}
+\title{Save the catalogue tables selected by a form model and mapping}
 \usage{
 prepare_export_catalogue(
   model,
-  lookup_path,
   directory,
   mapping_tables,
   sources_path,
-  optional_sources = FALSE
+  read_configuration
 )
 }
 \arguments{
 \item{model}{Loaded form model.}
-
-\item{lookup_path}{Prepared YAML containing the catalogue sources and lookup settings.}
 
 \item{directory}{Destination for the local catalogue snapshot.}
 
@@ -24,12 +21,12 @@ prepare_export_catalogue(
 
 \item{sources_path}{Workspace YAML containing source overrides.}
 
-\item{optional_sources}{Whether packaged sources suffice when the YAML is absent.}
+\item{read_configuration}{Function that reads the configuration with those overrides.}
 }
 \value{
 The snapshot path, its configuration and the verified tables in memory.
 }
 \description{
-Save the reference tables selected by a form model and mapping
+Save the catalogue tables selected by a form model and mapping
 }
 \keyword{internal}

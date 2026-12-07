@@ -66,7 +66,7 @@ copy_source_value <- function(inputs, context, parameters) {
 #' @return The mapped code, `NULL` for missing input, or an unresolved diagnostic.
 #' @keywords internal
 resolve_catalogue_mapping <- function(inputs, context, parameters) {
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     parameters$target, inputs$value)
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
   if (identical(mapped$status, "missing_input")) return(NULL)
@@ -76,7 +76,7 @@ resolve_catalogue_mapping <- function(inputs, context, parameters) {
     fallback <- parameters$fallbacks[[submitted]]
     if (!is.null(fallback)) {
       target <- context$resources$ros_references[[paste0("code_lists/", parameters$target, "/code")]]
-      rows <- form.references::reference_match_rows(target, fallback)[[1L]]
+      rows <- form.model::find_matching_row_indices(target, fallback)[[1L]]
       if (length(rows) == 1L) return(target$data$code[[rows]])
     }
   }
@@ -150,7 +150,7 @@ find_observe_person <- function(person_id, observe_references) {
   people <- observe_references[["registries/common.person/topiaid"]]
   if (is.null(people))
     stop("Prepare the ObServe person lookup before exporting a person.", call. = FALSE)
-  rows <- form.references::reference_match_rows(people, person_id)[[1L]]
+  rows <- form.model::find_matching_row_indices(people, person_id)[[1L]]
   if (length(rows) == 1L) people$data[rows, , drop = FALSE] else NULL
 }
 
@@ -162,7 +162,7 @@ find_observe_person <- function(person_id, observe_references) {
 #' @keywords internal
 resolve_fishing_master_nationality <- function(inputs, context, parameters) {
   captain <- find_observe_person(inputs$value, context$resources$observe_references)
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     "refs_admin.countries", list(captain$country))
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
@@ -191,7 +191,7 @@ read_vessel_identity <- function(inputs, context, parameters) {
 #' @keywords internal
 find_observe_vessel <- function(vessel_id, observe_references) {
   vessels <- observe_references[["registries/common.vessel/topiaid"]]
-  rows <- form.references::reference_match_rows(vessels, vessel_id)[[1L]]
+  rows <- form.model::find_matching_row_indices(vessels, vessel_id)[[1L]]
   if (length(rows) == 1L) vessels$data[rows, , drop = FALSE] else NULL
 }
 
@@ -220,7 +220,7 @@ resolve_vessel_hull_material <- function(inputs, context, parameters) {
   material <- vessel$hullmaterial
   if (is.null(material) || is.na(material) || !nzchar(material))
     return(list(status = EXPORT_RESULT_STATUS_OMITTED))
-  mapped <- form.references::map_reference_values(context$resources$mapping_references,
+  mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
     "refs_fishery.hull_material_types", material)
   if (identical(mapped$status, "resolved")) return(mapped$target_value)
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED, message = "Could not map the ObServe vessel hull material.",
@@ -291,12 +291,12 @@ resolve_harbour_port <- function(inputs, context, parameters) {
     candidates <- paste0(country_codes, substr(locode, 3L, 5L), recycle0 = TRUE)
   }
   ports <- resources$ros_references[["code_lists/refs_admin.ports/code"]]
-  rows <- unique(unlist(form.references::reference_match_rows(ports, candidates), use.names = FALSE))
+  rows <- unique(unlist(form.model::find_matching_row_indices(ports, candidates), use.names = FALSE))
   if (length(rows) == 1L) return(ports$data$code[[rows]])
 
   mapping <- resources$mapping_references
   if (!is.null(mapping$alternatives[["refs_admin.ports"]])) {
-    mapped <- form.references::map_reference_values(mapping, "refs_admin.ports", inputs$value)
+    mapped <- form.model::map_catalogue_values(mapping, "refs_admin.ports", inputs$value)
     if (identical(mapped$status, "resolved")) return(mapped$target_value)
   }
   list(status = EXPORT_RESULT_STATUS_UNRESOLVED,
@@ -325,7 +325,7 @@ read_harbour_coordinate <- function(inputs, context, parameters) {
 #' @keywords internal
 find_observe_harbour <- function(harbour_id, observe_references) {
   harbours <- observe_references[["code_lists/common.harbour/topiaid"]]
-  rows <- form.references::reference_match_rows(harbours, harbour_id)[[1L]]
+  rows <- form.model::find_matching_row_indices(harbours, harbour_id)[[1L]]
   if (length(rows) == 1L) harbours$data[rows, , drop = FALSE] else NULL
 }
 

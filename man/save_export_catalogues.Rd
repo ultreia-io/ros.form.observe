@@ -9,7 +9,7 @@ save_export_catalogues(directory, configuration, catalogues)
 \arguments{
 \item{directory}{Destination for the local catalogue snapshot.}
 
-\item{configuration}{Loaded reference configuration.}
+\item{configuration}{Loaded catalogue configuration.}
 
 \item{catalogues}{Named list of verified tables grouped by catalogue.}
 }

@@ -2,25 +2,25 @@
 
 #' Create the settings for an ObServe export run
 #' @param observe_version One of [OBSERVE_VERSIONS].
-#' @param ros_form_version One of [ros.form.model::ROS_FORM_VERSIONS].
-#' @param gear One of [ros.form.model::ROS_FORMS].
+#' @param ros_form_version One of [ros.form.model::ROS_AVAILABLE_FORM_VERSIONS].
+#' @param gear One of [ros.form.model::ROS_AVAILABLE_GEARS].
 #' @param batch_directory Batch directory containing export-runner.yaml.
 #' @return An `export_settings` object for use across the export steps.
 #' @export
 export_settings <- function(observe_version, ros_form_version, gear, batch_directory) {
-  form.tools::require_nonempty_string(observe_version, "observe_version")
-  form.tools::require_nonempty_string(ros_form_version, "ros_form_version")
-  form.tools::require_nonempty_string(gear, "gear")
-  form.tools::require_nonempty_string(batch_directory, "batch_directory")
+  form.model::require_nonempty_string(observe_version, "observe_version")
+  form.model::require_nonempty_string(ros_form_version, "ros_form_version")
+  form.model::require_nonempty_string(gear, "gear")
+  form.model::require_nonempty_string(batch_directory, "batch_directory")
   if (!observe_version %in% OBSERVE_VERSIONS) {
     stop("observe_version must be one of: ", paste(OBSERVE_VERSIONS, collapse = ", "), call. = FALSE)
   }
-  if (!ros_form_version %in% ros.form.model::ROS_FORM_VERSIONS) {
+  if (!ros_form_version %in% ros.form.model::ROS_AVAILABLE_FORM_VERSIONS) {
     stop("ros_form_version must be one of: ",
-         paste(ros.form.model::ROS_FORM_VERSIONS, collapse = ", "), call. = FALSE)
+         paste(ros.form.model::ROS_AVAILABLE_FORM_VERSIONS, collapse = ", "), call. = FALSE)
   }
-  if (!gear %in% ros.form.model::ROS_FORMS) {
-    stop("gear must be one of: ", paste(ros.form.model::ROS_FORMS, collapse = ", "), call. = FALSE)
+  if (!gear %in% ros.form.model::ROS_AVAILABLE_GEARS) {
+    stop("gear must be one of: ", paste(ros.form.model::ROS_AVAILABLE_GEARS, collapse = ", "), call. = FALSE)
   }
   batch_directory <- normalizePath(path.expand(batch_directory), winslash = "/", mustWork = TRUE)
   if (!dir.exists(batch_directory)) stop("batch_directory must be a directory.", call. = FALSE)
@@ -55,8 +55,8 @@ export_paths <- function(export_settings) {
       ros_catalogue_directory = file.path(ros_inputs, "catalogues"),
       observe_form_path = file.path(observe_inputs, "observe-form.yaml"),
       observe_sql_directory = file.path(observe_inputs, "sql"),
-      observe_references_path = file.path(workspace_directory, "observe-references.yaml"),
-      ros_references_path = file.path(workspace_directory, "ros-references.yaml"),
+      observe_catalogues_sources_path = file.path(workspace_directory, "observe-catalogues-sources.yaml"),
+      ros_catalogues_sources_path = file.path(workspace_directory, "ros-catalogues-sources.yaml"),
       ros_form_path = file.path(ros_inputs, "ros-form.yaml"),
       ros_template_path = file.path(ros_inputs, "ros-form-empty.xlsx"),
       mapping_path = file.path(export_inputs, "mapping.yaml"),
@@ -111,7 +111,7 @@ prepare_export_inputs <- function(export_settings) {
   }
   if (!dir.exists(paths$ros_inputs_directory)) {
     ros_model_resource <- file.path("models", ros_form_version, paste0(gear, "-form.yaml"))
-    ros_model_path <- form.model::form_resource(ros_model_resource, "ros.form.model")
+    ros_model_path <- form.model::resolve_package_resource_path(ros_model_resource, "ros.form.model")
     ros_template_path <- system.file("templates", ros_form_version, gear, "form-empty.xlsx",
                                      package = "ros.form.observe", mustWork = TRUE)
     ros_files <- stats::setNames(c(ros_model_path, ros_template_path),
@@ -121,7 +121,7 @@ prepare_export_inputs <- function(export_settings) {
   if (dir.exists(directory)) return(directory)
 
   export_files <- file.path(export_directory, basename(c(paths$export_configuration_path, paths$mapping_path)))
-  mapping <- form.references::read_mapping_configuration(file.path(export_directory, "mapping.yaml"))
+  mapping <- form.model::read_mapping_configuration(file.path(export_directory, "mapping.yaml"))
   correspondence_files <- unique(unlist(lapply(mapping$mappings, function(alternatives) {
     lapply(alternatives, function(alternative) alternative$file)
   }), use.names = FALSE))

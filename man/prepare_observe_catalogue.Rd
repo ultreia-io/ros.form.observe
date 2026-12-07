@@ -18,6 +18,6 @@ Prepare the catalogue snapshot for ObServe source data
 \details{
 Selects the tables required by the ObServe form model, the
 source lookups for the mapping and the export rules.
-The prepared reference YAML supplies the catalogue sources.
+The workspace source settings supply the catalogue locations.
 Reuses an existing snapshot after checking that it has the required tables.
 }
