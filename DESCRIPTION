@@ -22,7 +22,7 @@ VignetteBuilder: knitr
 Remotes: ultreia-io/db.tools@*release,
     ultreia-io/form.model@*release,
     ultreia-io/form.tools@*release,
-    ultreia-io/ros.form.model@0.6.0
+    ultreia-io/ros.form.model@*release
 Config/testthat/edition: 3
 Config/Needs/coverage: covr, xml2
 Roxygen: list(markdown = TRUE)
