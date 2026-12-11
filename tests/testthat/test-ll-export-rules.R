@@ -235,7 +235,7 @@ test_that("SSI requires a cached specimen and uses the species of the correct se
   species <- data.frame(code = c("TUG", "SWO"), is_ssi = c("1", "0"))
   context <- list(identity_cache = new.env(parent = emptyenv()),
     target_tables = list("E-SET-CATCHES" = exported),
-    resources = list(ros_references = list("code_lists/refs_biology.species/code" = list(data = species))))
+    resources = list(ros_references = list("code_lists/refs_biology.all_species/code" = list(data = species))))
 
   context$field <- "set_id"
   form.tools::export_identity_cache_write(list(source_id = "first-set", value = "0001"), context, NULL)
