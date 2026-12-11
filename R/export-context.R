@@ -33,13 +33,10 @@ load_export_context <- function(export_settings) {
 
 #' Prepare the references shared by trips in an export
 #' @param export_context Context from [load_export_context()].
-#' @return The context with the reference configurations, tables, indexes and
+#' @return The context with the catalogue tables, indexes and
 #'   prepared mapping added, along with the reference resources for the selected
 #'   gear. Pass this context as `resources` to export rules that use the prepared
 #'   catalogues or correspondences.
-#' @details Uses saved catalogue snapshots when available. Otherwise it retrieves
-#'   the required tables and saves them before preparing lookups. Form and mapping
-#'   lookups use the same tables in memory. A prepared context can be reused.
 #' @export
 prepare_export_references <- function(export_context) {
   if (!inherits(export_context, "export_context")) {
@@ -49,18 +46,17 @@ prepare_export_references <- function(export_context) {
   paths <- export_context$paths$workspace
   mapping <- export_context$mapping_definition
   observe_catalogue <- prepare_export_catalogue(export_context$observe_form_model,
-    paths$observe_catalogue_directory, observe_export_tables(mapping, export_context$settings$gear),
+    observe_export_tables(mapping, export_context$settings$gear),
     sources_path = paths$observe_catalogues_sources_path,
     read_configuration = function(sources_path) read_observe_export_catalogue_configuration(
       export_context$settings, sources_path))
   ros_catalogue <- prepare_export_catalogue(export_context$ros_form_model,
-    paths$ros_catalogue_directory, ros_mapping_tables(mapping),
+    ros_mapping_tables(mapping),
     sources_path = paths$ros_catalogues_sources_path,
     read_configuration = read_ros_export_catalogue_configuration)
 
   configurations <- list(observe = observe_catalogue$configuration, ros = ros_catalogue$configuration)
   tables <- list(observe = observe_catalogue$tables, ros = ros_catalogue$tables)
-  export_context$reference_configurations <- configurations
   export_context$reference_tables <- tables
   export_context$observe_references <- form.model::prepare_form_catalogue_lookups(
     export_context$observe_form_model, configurations$observe, catalogues = tables$observe

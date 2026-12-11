@@ -8,6 +8,8 @@
 #'   `observe_trip_source` to the stem of a workspace connection file ending in
 #'   `.postgresql.yaml` or `.public-api.yaml`. The reader opens the file when
 #'   extracting trips.
+#'   Save the returned context with [saveRDS()] and reload it with [readRDS()]
+#'   to reuse the same catalogue records and mappings for later trip exports.
 #'   Set `main_fishing_gear` to the ROS gear code shared by the selected trips.
 #' @export
 prepare_export <- function(runner_path = "export-runner.yaml") {

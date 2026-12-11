@@ -1,41 +1,39 @@
 # Public operations ---------------------------------------------------------
 
-#' Prepare the catalogue snapshot for ObServe source data
+#' Prepare the catalogue for ObServe source data
 #' @param export_settings Export settings from [export_settings()].
-#' @return The absolute path to the ObServe catalogue snapshot.
+#' @return The verified ObServe tables grouped by catalogue.
 #' @details Selects the tables required by the ObServe form model, the
 #'   source lookups for the mapping and the export rules.
 #'   The workspace source settings supply the catalogue locations.
-#'   Reuses an existing snapshot after checking that it has the required tables.
 #' @export
 prepare_observe_catalogue <- function(export_settings) {
   paths <- export_paths(export_settings)$workspace
   mapping <- form.model::read_mapping_configuration(paths$mapping_path)
   model <- form.model::read_form_model(paths$observe_form_path)
   prepare_export_catalogue(
-    model, paths$observe_catalogue_directory, observe_export_tables(mapping, export_settings$gear),
+    model, observe_export_tables(mapping, export_settings$gear),
     sources_path = paths$observe_catalogues_sources_path,
     read_configuration = function(sources_path) read_observe_export_catalogue_configuration(
       export_settings, sources_path)
-  )$directory
+  )$tables
 }
 
-#' Prepare the catalogue snapshot for the target ROS version
+#' Prepare the catalogue for the target ROS version
 #' @inheritParams prepare_observe_catalogue
-#' @return The absolute path to the ROS catalogue snapshot.
+#' @return The verified ROS tables grouped by catalogue.
 #' @details Selects the tables required by the ROS form model and the target
 #'   mapping. The workspace source settings supply the catalogue locations.
-#'   Reuses an existing snapshot after verifying its required tables.
 #' @export
 prepare_ros_catalogue <- function(export_settings) {
   paths <- export_paths(export_settings)$workspace
   mapping <- form.model::read_mapping_configuration(paths$mapping_path)
   model <- form.model::read_form_model(paths$ros_form_path)
   prepare_export_catalogue(
-    model, paths$ros_catalogue_directory, ros_mapping_tables(mapping),
+    model, ros_mapping_tables(mapping),
     sources_path = paths$ros_catalogues_sources_path,
     read_configuration = read_ros_export_catalogue_configuration
-  )$directory
+  )$tables
 }
 
 # Internal helpers ----------------------------------------------------------
@@ -84,23 +82,17 @@ read_ros_export_catalogue_configuration <- function(sources_path) {
   ros.form.model::read_ros_catalogues_configuration(sources_path = sources_path, prompt = TRUE)
 }
 
-#' Save the catalogue tables selected by a form model and mapping
+#' Load the catalogue tables selected by a form model and mapping
 #' @param model Loaded form model.
-#' @param directory Destination for the local catalogue snapshot.
 #' @param mapping_tables Additional table IDs grouped by catalogue.
 #' @param sources_path Workspace YAML containing source overrides.
 #' @param read_configuration Function that reads the configuration with those overrides.
-#' @return The snapshot path, its configuration and the verified tables in memory.
+#' @return The configuration and verified tables in memory.
 #' @keywords internal
-prepare_export_catalogue <- function(model, directory, mapping_tables, sources_path,
+prepare_export_catalogue <- function(model, mapping_tables, sources_path,
                                      read_configuration) {
-  reuse_snapshot <- dir.exists(directory)
-  if (reuse_snapshot) {
-    configuration <- form.model::read_catalogues_snapshot_configuration(directory)
-  } else {
-    if (!file.exists(sources_path)) stop("Missing catalogue source settings: ", sources_path, call. = FALSE)
-    configuration <- read_configuration(sources_path)
-  }
+  if (!file.exists(sources_path)) stop("Missing catalogue source settings: ", sources_path, call. = FALSE)
+  configuration <- read_configuration(sources_path)
   resolved <- form.model::resolve_form_catalogue_lookups(model, configuration)
   lookups <- attr(resolved, "reference_lookups", exact = TRUE)
   model_tables <- vapply(lookups, `[[`, character(1), "table")
@@ -116,42 +108,5 @@ prepare_export_catalogue <- function(model, directory, mapping_tables, sources_p
       configuration$catalogues[[group]]$source)
   })
   names(catalogues) <- names(required_tables)
-  if (!reuse_snapshot) {
-    catalogues <- save_export_catalogues(directory, configuration, catalogues)
-  }
-  directory <- normalizePath(directory, winslash = "/", mustWork = TRUE)
-  for (group in names(catalogues)) {
-    group_directory <- file.path(directory, group)
-    inventory <- catalogues[[group]]$catalogue
-    catalogues[[group]]$paths <- stats::setNames(file.path(group_directory, inventory$csv_path), inventory$id)
-    configuration$catalogues[[group]]$source <- form.model::create_catalogue_source(group_directory)
-  }
-  list(directory = directory, configuration = configuration, tables = catalogues)
-}
-
-#' Save the verified export catalogues as a portable snapshot
-#' @param directory Destination for the local catalogue snapshot.
-#' @param configuration Loaded catalogue configuration.
-#' @param catalogues Named list of verified tables grouped by catalogue.
-#' @return Verified tables with their saved inventory and publication metadata.
-#' @keywords internal
-save_export_catalogues <- function(directory, configuration, catalogues) {
-  dir.create(dirname(directory), recursive = TRUE, mode = "0700", showWarnings = FALSE)
-  staging_directory <- tempfile("catalogue-", tmpdir = dirname(directory))
-  if (!dir.create(staging_directory, mode = "0700")) {
-    stop("Cannot stage catalogue: ", directory, call. = FALSE)
-  }
-  on.exit(unlink(staging_directory, recursive = TRUE), add = TRUE)
-  configuration$catalogues <- configuration$catalogues[names(catalogues)]
-  for (group in names(catalogues)) {
-    catalogues[[group]] <- form.model::write_catalogue_snapshot(
-      catalogues[[group]], file.path(staging_directory, group))
-    tables <- configuration$catalogues[[group]]$tables
-    configuration$catalogues[[group]]$tables <- tables[names(tables) %in% catalogues[[group]]$catalogue$id]
-  }
-  form.model::write_catalogues_snapshot_configuration(configuration, staging_directory)
-  if (file.exists(directory) || !file.rename(staging_directory, directory)) {
-    stop("Cannot save catalogue: ", directory, call. = FALSE)
-  }
-  catalogues
+  list(configuration = configuration, tables = catalogues)
 }

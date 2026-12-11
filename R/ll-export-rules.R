@@ -124,7 +124,7 @@ row_select_ssi_specimens <- function(inputs, context, parameters) {
   selected <- which(!is.na(read_cached_ids(catches$topiaId, "specimen_id")))
   if (!length(selected)) return(list())
 
-  species <- context$resources$ros_references[["code_lists/refs_biology.species/code"]]$data
+  species <- context$resources$ros_references[["code_lists/refs_biology.all_species/code"]]$data
   ssi_codes <- species$code[species$is_ssi %in% "1"]
   exported <- context$target_tables[["E-SET-CATCHES"]]
   ssi_catches <- exported[exported$species %in% ssi_codes, , drop = FALSE]
@@ -341,7 +341,7 @@ field_select_branchline_length_bound <- function(inputs, context, parameters) {
 #' @keywords internal
 field_select_trip_target_species <- function(inputs, context, parameters) {
   mapped <- form.model::map_catalogue_values(context$resources$mapping_references,
-    "refs_biology.species", inputs$targets)
+    "refs_biology.all_species", inputs$targets)
   resolved <- mapped$status == "resolved"
   codes <- sort(unique(mapped$target_value[resolved]), method = "radix")
   code <- codes[parameters$slot]

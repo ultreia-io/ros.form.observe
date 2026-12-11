@@ -51,8 +51,6 @@ export_paths <- function(export_settings) {
       observe_inputs_directory = observe_inputs,
       ros_inputs_directory = ros_inputs,
       export_inputs_directory = export_inputs,
-      observe_catalogue_directory = file.path(observe_inputs, "catalogues"),
-      ros_catalogue_directory = file.path(ros_inputs, "catalogues"),
       observe_form_path = file.path(observe_inputs, "observe-form.yaml"),
       observe_sql_directory = file.path(observe_inputs, "sql"),
       observe_catalogues_sources_path = file.path(workspace_directory, "observe-catalogues-sources.yaml"),
