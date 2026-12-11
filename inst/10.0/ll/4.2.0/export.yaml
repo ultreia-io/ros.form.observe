@@ -686,7 +686,7 @@ sheets:
         inputs:
           value: {field: species}
         parameters:
-          target: refs_biology.species
+          target: refs_biology.all_species
           fallbacks: {"BIL*": BIL, IQV: BRA, OFJ: OMZ}
         note: E-SET-CATCHES.7
       fate_type:

@@ -27,7 +27,7 @@ mappings:
     source:
       table: common.hullmaterial
       property: homeid
-  refs_biology.species:
+  refs_biology.all_species:
     source:
       table: common.species
       property: faocode
