@@ -4,12 +4,12 @@ Trip extraction saves one CSV per source table through a database connection or 
 
 See `inst/doc/source-loading.md` for YAML configuration, session credentials and one-trip examples.
 
-[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/ros.form.observe/Build.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/ros.form.observe/actions/workflows/Build.yaml?query=branch%3Adevelop)
+[![Build](https://img.shields.io/github/actions/workflow/status/ultreia-io/ros.form.observe/R-CMD-check-linux-release.yaml?branch=develop&label=Build&logo=githubactions&logoColor=white)](https://github.com/ultreia-io/ros.form.observe/actions/workflows/R-CMD-check-linux-release.yaml?query=branch%3Adevelop)
 [![Website](https://img.shields.io/badge/website-documentation-blue?logo=readthedocs&logoColor=white)](https://ultreia-io.github.io/ros.form.observe/index.html)
 [![License](https://img.shields.io/badge/license-GPL--3-blue?logo=gnu&logoColor=white)](https://github.com/ultreia-io/ros.form.observe/blob/main/LICENSE)
 
-[![Latest release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fapi.github.com%2Frepos%2Fultreia-io%2Fros.form.observe%2Freleases%2Flatest&query=%24.tag_name&label=Latest%20release&color=blue&logo=github&logoColor=white)](https://github.com/ultreia-io/ros.form.observe/releases/latest)
-![CRAN release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcrandb.r-pkg.org%2Fros.form.observe&query=%24.Version&label=CRAN%20release&color=brightgreen&logo=r&logoColor=white)
+[![Latest release](https://img.shields.io/github/v/release/ultreia-io/ros.form.observe?sort=date&label=Latest%20release&color=blue&logo=github&logoColor=white)](https://github.com/ultreia-io/ros.form.observe/releases/latest)
+[![CRAN release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fcrandb.r-pkg.org%2Fros.form.observe&query=%24.Version&label=CRAN%20release&color=brightgreen&logo=r&logoColor=white)](https://CRAN.R-project.org/package=ros.form.observe)
 
 [![Coverage develop](https://img.shields.io/codecov/c/github/ultreia-io/ros.form.observe/develop?label=coverage%20develop&logo=codecov)](https://app.codecov.io/gh/ultreia-io/ros.form.observe/tree/develop)
 [![Coverage main](https://img.shields.io/codecov/c/github/ultreia-io/ros.form.observe/main?label=coverage%20main&logo=codecov)](https://app.codecov.io/gh/ultreia-io/ros.form.observe/tree/main)
@@ -81,6 +81,7 @@ The [trip-loading guide][source-loading] covers PostgreSQL and the public API.
 * [Function reference](https://ultreia-io.github.io/ros.form.observe/reference/index.html).
 * [Contributing](https://ultreia-io.github.io/ros.form.observe/CONTRIBUTING.html).
 * [Maintainer guide](https://ultreia-io.github.io/ros.form.observe/DEVELOPMENT.html).
+* [CI workflows](https://ultreia-io.github.io/ros.form.observe/CI.html).
 
 ## Related packages
 

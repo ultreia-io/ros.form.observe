@@ -11,3 +11,4 @@
 /coverage.xml
 /output/
 /.github/*.md
+!/.github/CI.md
