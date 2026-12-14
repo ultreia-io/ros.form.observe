@@ -4,6 +4,9 @@ inputs:
   args:
     description: Space-separated R CMD check options
     required: true
+  cran-incoming-remote:
+    description: Check remote CRAN incoming requirements
+    default: 'false'
   artifact-id:
     description: ID of the checked source archive to download
     default: ''
@@ -33,7 +36,7 @@ runs:
         R_CHECK_ENVIRON: ${{ github.workspace }}/tools/check.Renviron
         _R_CHECK_SYSTEM_CLOCK_: 'false'
         _R_CHECK_CRAN_INCOMING_: 'true'
-        _R_CHECK_CRAN_INCOMING_REMOTE_: ${{ vars.SUBMIT_TO_CRAN == 'true' }}
+        _R_CHECK_CRAN_INCOMING_REMOTE_: ${{ inputs.cran-incoming-remote }}
         _R_CHECK_FORCE_SUGGESTS_: 'false'
       run: |
         archives <- list.files("build", pattern = "[.]tar[.]gz$", full.names = TRUE)
