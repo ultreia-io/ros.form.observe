@@ -96,7 +96,7 @@ The [trip-loading guide][source-loading] covers PostgreSQL and the public API.
 
 - [Contributing](https://ultreia-io.github.io/ros.form.observe/CONTRIBUTING.html) — prepare and submit a change.
 - [Maintainer guide](https://ultreia-io.github.io/ros.form.observe/DEVELOPMENT.html) — run local checks and prepare a release.
-- [CI workflows](https://ultreia-io.github.io/ros.form.observe/CI.html) — follow the platform checks, site deployment and release workflows.
+- [CI workflows](https://github.com/ultreia-io/ros.form.observe/blob/develop/.github/CI.md) — follow the platform checks, site deployment and release workflows.
 
 ## Related packages
 
