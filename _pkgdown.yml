@@ -83,6 +83,8 @@ navbar:
           href: CONTRIBUTING.html
         - text: Maintainer guide
           href: DEVELOPMENT.html
+        - text: CI workflows
+          href: CI.html
         - text: Security policy
           href: SECURITY.html
         - text: Code of conduct

@@ -76,12 +76,27 @@ The [trip-loading guide][source-loading] covers PostgreSQL and the public API.
 [ll-trip-postgresql]: https://ultreia-io.github.io/ros.form.observe/02_extracting_trips_postgresql.html
 [source-loading]: https://ultreia-io.github.io/ros.form.observe/articles/source-loading.html
 
-## Further information
+## Documentation
 
-* [Function reference](https://ultreia-io.github.io/ros.form.observe/reference/index.html).
-* [Contributing](https://ultreia-io.github.io/ros.form.observe/CONTRIBUTING.html).
-* [Maintainer guide](https://ultreia-io.github.io/ros.form.observe/DEVELOPMENT.html).
-* [CI workflows](https://ultreia-io.github.io/ros.form.observe/CI.html).
+### Docs
+
+- [Terminology](https://ultreia-io.github.io/ros.form.observe/terminology.html) — the concepts used in ObServe exports.
+
+### Guides
+
+- [Getting started](https://ultreia-io.github.io/ros.form.observe/ros.form.observe.html) — understand the export scope and the related packages.
+- [Live example](https://ultreia-io.github.io/ros.form.observe/01_prepare_export.html) — prepare the inputs, catalogues and ObServe connection.
+- [Load source data](https://ultreia-io.github.io/ros.form.observe/articles/source-loading.html) — load trips from PostgreSQL or the ObServe public API.
+
+### R API
+
+- [R API reference](https://ultreia-io.github.io/ros.form.observe/reference/index.html) — trip selection, extraction and export functions.
+
+### For developers
+
+- [Contributing](https://ultreia-io.github.io/ros.form.observe/CONTRIBUTING.html) — prepare and submit a change.
+- [Maintainer guide](https://ultreia-io.github.io/ros.form.observe/DEVELOPMENT.html) — run local checks and prepare a release.
+- [CI workflows](https://ultreia-io.github.io/ros.form.observe/CI.html) — follow the platform checks, site deployment and release workflows.
 
 ## Related packages
 
