@@ -2,7 +2,7 @@
 
 * [dependencies] Require `db.tools` 0.2.0.
 * [dependencies] Require `form.model` 0.14.0.
-* [dependencies] Require `form.tools` 0.6.0.
+* [dependencies] Require `form.tools` 0.7.0.
 * [dependencies] Require `ros.form.model` 0.8.0.
 * [feature] Load longline and purse-seine trip tables, including data from restored H2 backups.
 * [feature] Extract ObServe trips through PostgreSQL or the public API.
