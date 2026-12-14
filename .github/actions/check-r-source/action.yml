@@ -33,7 +33,7 @@ runs:
         R_CHECK_ENVIRON: ${{ github.workspace }}/tools/check.Renviron
         _R_CHECK_SYSTEM_CLOCK_: 'false'
         _R_CHECK_CRAN_INCOMING_: 'true'
-        _R_CHECK_CRAN_INCOMING_REMOTE_: 'true'
+        _R_CHECK_CRAN_INCOMING_REMOTE_: ${{ vars.SUBMIT_TO_CRAN == 'true' }}
         _R_CHECK_FORCE_SUGGESTS_: 'false'
       run: |
         archives <- list.files("build", pattern = "[.]tar[.]gz$", full.names = TRUE)

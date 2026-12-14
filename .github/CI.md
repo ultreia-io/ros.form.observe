@@ -36,6 +36,8 @@ CRAN submission.
 
 Linux R-release builds the R source package, runs `R CMD check --as-cran` on it (including the PDF manual) and uploads the checked `.tar.gz` as the `checked-package` artifact. When it measures test coverage, it also uploads `coverage.xml` as a separate `coverage` artifact.
 
+Remote CRAN incoming checks run when `SUBMIT_TO_CRAN` is enabled. The package currently uses dependencies published on GitHub.
+
 - **When does the check run?** It runs automatically on pushes to `develop` or `feature/**` and on pull requests, except those from an internal `release/*` branch to `main`. You can also start it manually, and another workflow can request it.
 - **When is coverage measured?** On a push to `develop` or a manual run targeting `develop`. In both cases, the workflow sends the report to Codecov.
 
